@@ -65,7 +65,7 @@ h1{font-size:clamp(26px,3.6vw,42px)}
 #mode{background:#ffffff26;color:#fff;min-height:48px}
 
 section{padding-block:28px 8px}
-.hd{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px}
+.hd{display:flex;align-items:center;gap:12px;justify-content:flex-end;height:44px;margin-bottom:-44px}
 h2{font-size:24px}
 /* แถบแนะนำเว็บไซต์ */
 #about{--ab:#ffd21f;--at:#0b2e6b;--ai:#0b2e6b;--ag:#ffd21f;background:var(--ab);color:var(--at);padding-block:18px 20px}
@@ -81,8 +81,8 @@ h2{font-size:24px}
 #about span{white-space:nowrap}
 @media(max-width:900px){#about .w{grid-template-columns:minmax(0,1fr)}#about p{font-size:17px}#about p strong{font-size:23px}#about li{font-size:16px}}
 #still{background:var(--panel);border:1px solid var(--line)}
-#ready{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
-#ready h3.ch{grid-column:1/-1;font-size:19px;color:var(--soft)}
+#still{position:relative;z-index:1}#ready{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
+#ready h3.ch{grid-column:1/-1;font-size:19px;color:var(--soft)}#ready h3.ch:first-child{min-height:44px;padding-right:110px;display:flex;align-items:center;margin-bottom:-6px}
 .card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none;background:var(--panel)}
 .card:hover{border-color:var(--L)}
 .card h3{font-size:22px}
@@ -133,7 +133,7 @@ h2{font-size:24px}
     </ul></div>
   </div></section>
   <main class="w">
-    <section id="now"><div class="hd"><h2>เปิดเล่นได้แล้ว</h2><button id="still" type="button">หยุดภาพ</button></div><div id="ready"></div></section>
+    <section id="now" aria-label="หัวข้อทั้งหมด"><div class="hd"><button id="still" type="button">หยุดภาพ</button></div><div id="ready"></div></section>
     <section id="later"><div class="hd"><h2>หัวข้อที่ยังไม่ได้ทำ</h2></div><ul id="soon"></ul></section>
     <p id="none" role="status" hidden></p>
     <div id="end"></div>

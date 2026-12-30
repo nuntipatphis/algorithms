@@ -102,7 +102,8 @@ footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
 
 @media(min-width:980px){
  #app{height:100dvh;min-height:600px}
- main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(430px,40vw,600px));min-height:0}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(370px,30vw,460px));min-height:0}
+ #code div{width:auto}#code div>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--n)*1ch);text-indent:calc(var(--n)*-1ch)}
  #left,aside{min-height:0;height:100%}
  #stage{flex:1;height:auto;min-height:0}
 }
@@ -150,6 +151,9 @@ svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink
 .pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
 .zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
 @media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+/* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
+@media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -399,7 +403,7 @@ const paint=s=>s.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span clas
   :/^(def|if|else|return|for|in|while|and|raise)$/.test(t)?`<span class="kw">${t}</span>`
   :/^(sift_up|sift_down|heap_insert|heap_extract_min|heap_change_key|build_heap|heapsort|dynamic_append|range|len|IndexError)$/.test(t)?`<span class="fn">${t}</span>`
   :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
-const showCode=()=>$('code').innerHTML=T.code.lines.map((l,i)=>`<div><i>${i+1}</i><span>${paint(l)||' '}</span></div>`).join('');
+const showCode=()=>$('code').innerHTML=T.code.lines.map((l,i)=>`<div><i>${i+1}</i><span style="--n:${l.search(/\S|$/)+4}">${paint(l)||' '}</span></div>`).join('');
 
 /* ---------- วาดแผนผัง ---------- */
 // svg#live = อาเรย์จริง ตรึงไว้บนสุด, svg#svg = ทรีของฮีป ตัวเลขข้างโหนดคือดัชนีในอาเรย์
