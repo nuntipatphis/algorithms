@@ -30,10 +30,10 @@ code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
 
 #app{min-height:100%;display:flex;flex-direction:column}
 header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
-header img{height:60px;width:auto;flex:none}#dept{margin-left:auto}
+header img{height:60px;width:auto;flex:none}#school{margin-left:auto}
 h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
-header p{margin:0;font-size:14px;color:#d5e6f8}
-header button{background:#fff;color:#0b2e6b;white-space:nowrap}
+header p{margin:0;font-size:14px;color:#eeca2b}#eye{height:46px;width:auto;aspect-ratio:92/52;flex:none}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap;flex:none}
 
 #data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
 #nums{display:flex;flex-wrap:wrap;gap:6px}
@@ -107,7 +107,7 @@ footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
 }
 @media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
 @media(max-width:560px){
- header{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:2/4}#mode{grid-column:1/5}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ header{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:1/-1;grid-row:2}#eye{height:34px}#school{justify-self:end}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
  #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
  #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
  footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
@@ -185,14 +185,16 @@ rect.hit{stroke-width:0;cursor:pointer}rect.hit:hover{stroke:var(--yellow);strok
 @media(max-width:560px){.par label{flex:1 1 100%}.par .word{flex:1}}
 /* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
 @media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1199px){header p span{display:none}header h1{font-size:20px}}
 @media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-  <img src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
   <div><h1>13.8 ปัญหาการหาระยะแก้ไข (Edit Distance Problem)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 13 การโปรแกรมพลวัต (Dynamic Programming)</span></p></div>
+  <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
   <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
   <button id="mode" type="button">โหมดมืด</button>
 </header>

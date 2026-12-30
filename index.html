@@ -5,6 +5,17 @@
 <title>คิดเป็นขั้น เห็นเป็นภาพ</title>
 <meta name="claude:search" content="หน้าหลักรวม animation สอนวิชาโครงสร้างข้อมูลและขั้นตอนวิธี (CS 231). Students pick a topic card, such as Binary Search Tree, Heapsort, BFS and DFS, Merge Sort, Quick Sort or Dijkstra's Algorithm, or search by Thai or English name, then step through the algorithm with its Python code. A side menu that can be hidden switches topics. Navy, sky blue and yellow theme with light and dark modes. An algorithm visualizer course site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="เรียนอัลกอริทึมจากภาพเคลื่อนไหวทีละขั้นตอน พร้อมโค้ด Python ประกอบรายวิชา คต 231">
+<!-- ภาพตัวอย่างเมื่อแชร์ลิงก์ ต้องเป็นที่อยู่เต็ม ถ้าเปลี่ยนภาพให้ตั้งชื่อไฟล์ใหม่ (cover-3.png) เพราะ Facebook จำภาพตามที่อยู่ -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="คิดเป็นขั้น เห็นเป็นภาพ">
+<meta property="og:description" content="เรียนอัลกอริทึมจากภาพเคลื่อนไหวทีละขั้นตอน พร้อมโค้ด Python ประกอบรายวิชา คต 231">
+<meta property="og:image" content="https://nuntipatphis.github.io/algorithms/cover-2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โลโก้ดวงตากับกล่องขั้นบันได ชื่อเว็บคิดเป็นขั้น เห็นเป็นภาพ และตัวเลขที่ถูกเรียงลำดับ">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light;
@@ -58,7 +69,7 @@ header{background:var(--navy);color:#fff;border-bottom:4px solid var(--yellow);p
 #top{display:flex;align-items:center;gap:16px}
 #top img{height:84px;width:auto;flex:none}#top div{flex:1}
 h1{font-size:clamp(26px,3.6vw,42px)}
-#top p{color:#d5e6f8}
+#top p{color:#eeca2b}#eye{height:66px;width:auto;aspect-ratio:92/52;flex:none}
 #find{display:flex;gap:10px;margin-top:18px}
 #q{flex:1;height:48px;border:0;border-radius:6px;background:#fff;color:#0d2140;padding:0 14px;font-size:17px}
 #q::placeholder{color:#55688a}
@@ -105,7 +116,7 @@ h2{font-size:24px}
 #end{height:36px}
 #view{flex:1;border:0;min-height:0;display:block;background:var(--bg)}
 @media(max-width:640px){
- #top{display:grid;grid-template-columns:1fr auto;gap:12px}#top img{height:52px}#top div{grid-column:1/-1;grid-row:2}#dept{justify-self:end}
+ #top{display:grid;grid-template-columns:auto 1fr auto;gap:12px}#eye{height:42px}#school{justify-self:end}#top img{height:52px}#top div{grid-column:1/-1;grid-row:2}
  #later li{grid-template-columns:56px minmax(0,1fr) auto}#later li span.c{grid-column:2/-1;grid-row:2;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -118,8 +129,9 @@ h2{font-size:24px}
 <div id="home">
   <header><div class="w">
     <div id="top">
-      <img src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช">
+      <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
       <div><h1>คิดเป็นขั้น เห็นเป็นภาพ</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)</p></div>
+      <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช">
       <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA">
     </div>
     <div id="find"><input id="q" type="search" autocomplete="off" placeholder="ค้นหา เช่น Quick Sort, ผสาน, บทที่ 11" aria-label="ค้นหาหัวข้อ"><button id="mode" type="button">โหมดมืด</button></div>
