@@ -340,6 +340,17 @@ $('side').onkeydown=e=>{if(e.key==='Escape')toggle(false,e)};
 $('bar').onclick=e=>{if(e.target.closest('a')&&!wide.matches)menu(false)};
 wide.onchange=()=>menu(start());
 
+/* ---------- ตัวนับผู้ชม (GoatCounter ไม่ใช้คุกกี้) ----------
+   นับเฉพาะเว็บจริงบน GitHub Pages หน้าหลักเป็น / และแต่ละหัวข้อเป็น /ชื่อหัวข้อ
+   นับที่นี่ที่เดียว หน้าหัวข้อใน iframe ไม่มีตัวนับ จึงไม่นับซ้ำ
+   ดูสถิติที่ https://nuntipat-phis.goatcounter.com */
+const live=location.hostname==='nuntipatphis.github.io',hits=[];let from=document.referrer;
+function count(path,title){if(!live)return;hits.push({path,title,referrer:from});from='';send()} // ที่มา เช่น Facebook ส่งเฉพาะหน้าแรกที่เปิด
+function send(){if(window.goatcounter?.count&&document.visibilityState==='visible')while(hits.length)goatcounter.count(hits.shift())}
+if(live){window.goatcounter={no_onload:true,no_events:true};
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://nuntipat-phis.goatcounter.com/count';s.onload=send;document.head.append(s);
+  document.addEventListener('visibilitychange',send)}
+
 /* ---------- เปิดหน้าตาม #ชื่อหัวข้อ ---------- */
 function route(){
   const id=location.hash.slice(1),t=ready.find(t=>t.id===id);
@@ -348,6 +359,7 @@ function route(){
     if(on)a.scrollIntoView({block:'nearest'})});
   $('here').textContent=t?t.en:'หน้าหลัก';
   document.title=t?`${t.en} · คิดเป็นขั้น เห็นเป็นภาพ`:'คิดเป็นขั้น เห็นเป็นภาพ';
+  count(t?'/'+t.id:'/',t?`${t.no} ${t.en}`:'หน้าหลัก');
   if(!t)return;
   write(t.save,{...read(t.save),mode}); // ให้หน้าหัวข้อเปิดด้วยธีมเดียวกัน
   const f=document.createElement('iframe');f.id='view';f.title=`${t.no} ${t.th} (${t.en})`;f.allow='fullscreen';
