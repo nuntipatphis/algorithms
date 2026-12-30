@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Binary Search ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนการค้นหาแบบทวิภาค Binary Search แบบ interactive. Students pick a sorted array and a value x, then step forward and back as lo, mid and hi close in on the first position of x while the running line of Python is highlighted, with a history row per loop round, the trace table from the textbook and a comparison with linear search. Navy, sky blue and yellow theme with light and dark modes and a guess-the-next-move quiz. A binary search visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#dept{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#d5e6f8}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#find{display:flex;align-items:center;gap:8px;margin-left:auto;padding:3px 4px 3px 12px;border:2px solid var(--L);border-radius:8px;background:var(--panel);font-weight:600}
+#find input{width:64px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--Lt);text-align:center;font-size:19px;font-weight:600;padding:0}
+#msg{flex-basis:100%;font-size:15px}#msg:empty{display:none}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(430px,40vw,600px));min-height:0}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){#find{margin-left:0;flex:1 1 100%}#find input{flex:1}
+ header{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:2/4}#mode{grid-column:1/5}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt);stroke:var(--G)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.sw.G.dim{fill:var(--Gt);stroke:var(--G)}.sw.Y{fill:none;stroke:var(--yellow);stroke-width:4}:root:not([data-mode=dark]) .sw.Y{stroke:#f5bd00}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}.key.lt,.note{text-anchor:start!important}.note{font:500 18px "IBM Plex Sans Thai",sans-serif!important;fill:var(--soft)!important}
+.ghost{font-size:22px;fill:var(--soft)!important;opacity:.6}.trail{fill:none;stroke:var(--soft);stroke-width:2}.trail.key1{stroke:var(--R);stroke-width:3;stroke-dasharray:7 5}.mt{fill:var(--soft)}.mk{fill:var(--R)}
+#pane table{border-collapse:collapse;width:100%;font-family:"IBM Plex Sans Thai",sans-serif}#pane th,#pane td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#pane th:first-child{text-align:left}#pane thead th{color:var(--soft);font-weight:500}#pane .me{background:var(--Lt)}#pane table~p{margin:6px 0 0;font-family:"IBM Plex Sans Thai",sans-serif}
+@media(min-width:980px) and (max-width:1500px){h1{font-size:20px}}
+.cell.mid rect{stroke:var(--Cl)!important;stroke-width:5}.ptr text{font-size:19px;font-weight:600;fill:var(--Cl)}.ptr.lo text{fill:var(--Li)}.ptr.hi text{fill:var(--Ri)}.ptr.px text{fill:var(--ink);font-size:22px}#live .cell:not(.P){cursor:pointer}
+.brace{fill:none;stroke-width:2.5}.brace.l{stroke:var(--L)}.brace.g{stroke:var(--R)}.bt{font-size:18px;font-weight:600}.bt.l{fill:var(--Li)}.bt.g{fill:var(--Ri)}.note.ret{fill:var(--ink)!important;font-weight:700!important}.pill.no rect{fill:var(--panel);stroke:var(--bad);stroke-width:2}.pill.no text{font-weight:600;fill:var(--bad)}
+.sw.P{fill:var(--navy);stroke:var(--navy)}:root[data-mode=dark] .sw.P{fill:#eaf2fc}.sw.R.dim{fill:var(--Rt);stroke:var(--R)}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <img src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <div><h1>11.4 การค้นหาแบบทวิภาค (Binary Search)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 11 กลยุทธ์การแบ่งและเอาชนะ (Divide and Conquer)</span></p></div>
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="data" aria-label="ข้อมูลและค่าที่จะค้นหา">
+  <div id="nums"></div>
+  <form id="add"><input id="newnum" inputmode="numeric" autocomplete="off" placeholder="เช่น 75 120" aria-label="เพิ่มตัวเลข"><button class="blue">เพิ่ม</button></form>
+  <button class="plain" id="rand" type="button">สุ่ม</button>
+  <button class="plain" id="reset" type="button">ค่าเริ่มต้น</button>
+  <form id="find"><label for="x">ค่าที่ต้องการค้นหา x =</label><input id="x" inputmode="numeric" maxlength="3" autocomplete="off"><button class="blue">ค้นหา</button></form>
+  <div id="err" role="alert"></div><div id="msg" role="status"></div>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="อาเรย์และช่วงค้นหาเมื่อเริ่มแต่ละรอบ"><svg id="live" aria-hidden="true"></svg><svg id="svg"></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="trace">ตารางการทำงาน</button><button role="tab" data-t="vars">ตัวแปร</button><button role="tab" data-t="cmp">เทียบ Linear Search</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="1">100%</option><option value=".85">85%</option><option value=".68" selected>68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: อัลกอริทึม 11.2 (BINARY-SEARCH)
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const CODE=`def binary_search(a, x):
+    lo = 0
+    hi = len(a)  # ช่วงค้นหาคือ a[lo..hi - 1]
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    if lo < len(a) and a[lo] == x:
+        return lo
+    return -1`;
+const py=a=>'['+a.join(', ')+']';
+const maxRounds=n=>n?Math.floor(Math.log2(n))+1:0; // ทฤษฎีบท 11.1
+
+/* q = {a: อาเรย์ที่เรียงจากน้อยไปมาก, x: ค่าที่ค้น} */
+function build(q){
+  const a=q.a.slice(),x=q.x,n=a.length,steps=[],rows=[],v={x};
+  // rows = สถานะเมื่อเริ่มแต่ละรอบ (รูปที่ 11.2 และตารางที่ 11.1), adj = จำนวนรอบที่ปรับช่วงแล้ว, cmps = จำนวนครั้งที่เทียบกับ x
+  let lo=null,hi=null,mid=null,cmps=0,adj=0,ret=null,round=null;
+  const add=(line,text,o={})=>steps.push({line,text,key:false,lo,hi,mid,cmps,adj,ret,round,rn:rows.length,vars:{...v},...o});
+  const yes=t=>`<b>${t?'True':'False'}</b>`,span=(i,j)=>i===j?`a[${i}]`:`a[${i}] ถึง a[${j}]`;
+  add(0,`ค้นหา x = <b>${x}</b> ในอาเรย์ ${n} ตัวที่เรียงจากน้อยไปมากแล้ว Binary Search เทียบ x กับตัวตรงกลางของช่วงค้นหา แล้วตัดครึ่งที่ไม่มีคำตอบออก`,{key:true});
+  lo=v.lo=0;add(2,`lo = 0 คือดัชนีแรกของช่วงค้นหา`);
+  hi=v.hi=n;add(3,n?`hi = len(a) = <b>${n}</b> ช่วงค้นหาคือ a[lo..hi - 1] = ${span(0,n-1)} ส่วน hi ชี้ช่องถัดจากตัวสุดท้าย`:`hi = len(a) = <b>0</b> อาเรย์ว่าง ช่วงค้นหาจึงว่างด้วย`,{key:true});
+  while(lo<hi){
+    mid=null;round=rows.length+1;
+    add(4,`lo &lt; hi: <b>${lo} &lt; ${hi}</b> เป็น ${yes(true)} ช่วงค้นหา ${span(lo,hi-1)} ยังมี ${hi-lo} ตัว จึงทำรอบที่ ${round}`);
+    mid=v.mid=Math.floor((lo+hi)/2);const y=a[mid],t=y<x,r={lo,hi,mid,y};rows.push(r);
+    add(5,`รอบที่ ${round}: mid = ⌊(${lo} + ${hi}) / 2⌋ = <b>${mid}</b> ตัวตรงกลางของช่วงค้นหาคือ a[${mid}] = <b>${y}</b>`,{key:true});
+    cmps++;const cut=t?span(lo,mid):span(mid,hi-1),many=t?mid>lo:hi-1>mid;
+    add(6,`เปรียบเทียบ a[mid] กับ x: <b>${y} &lt; ${x}</b> เป็น ${yes(t)} `+(t?`x ต้องอยู่ทางขวาของดัชนี ${mid} จึงตัด ${cut} ออก`
+      :y===x?`พบ ${x} แล้วที่ดัชนี ${mid} แต่ ${x} อาจอยู่ก่อนตำแหน่งนี้อีก จึงยังไม่หยุด และค้นต่อทางซ้าย`:`ตำแหน่งแรกของ x ไม่อยู่ทางขวาของดัชนี ${mid} จึงตัด ${cut} ออก`),
+      {key:true,cmp:{i:mid,t:`${y} < ${x} ?`},pick:t?0:1,ask:{q:`เปรียบเทียบ a[mid] = a[${mid}] = <b>${y}</b> กับ x = <b>${x}</b> ต้องปรับช่วงค้นหาอย่างไร`,o:[`lo = ${mid+1} ค้นต่อทางขวา`,`hi = ${mid} ค้นต่อทางซ้าย`]}});
+    if(t)lo=v.lo=mid+1;else hi=v.hi=mid;
+    adj++;r.t=t;r.to=t?lo:hi;
+    add(t?7:9,(t?`lo = mid + 1 = <b>${lo}</b> `:`hi = mid = <b>${hi}</b> `)+`ตัด ${cut} ออก `+(many?'ทุกตัว':'ซึ่ง')+(t?`น้อยกว่า ${x}`:`มากกว่าหรือเท่ากับ ${x}`)+(many?' เพราะ a เรียงแล้ว':'')
+      +(lo<hi?` ช่วงค้นหาเหลือ ${span(lo,hi-1)}`:' ช่วงค้นหาว่างแล้ว'),{key:true,move:{i:mid,t:t?`lo = ${lo}`:`hi = ${hi}`}});
+  }
+  mid=null;round=null;rows.push({lo,hi,end:true});
+  add(4,`lo &lt; hi: <b>${lo} &lt; ${hi}</b> เป็น ${yes(false)} ช่วงค้นหาว่าง จึงออกจาก while`+(n?` ตัวที่อยู่ก่อนดัชนี ${lo} น้อยกว่า ${x} ทุกตัว และตั้งแต่ดัชนี ${lo} มากกว่าหรือเท่ากับ ${x} ทุกตัว`:''),{key:true});
+  const inside=lo<n,hit=inside&&a[lo]===x;if(inside)cmps++;
+  add(10,inside?`ตรวจ a[lo] == x: <b>${a[lo]} == ${x}</b> เป็น ${yes(hit)} `+(hit?`ตำแหน่งแรกของ ${x} คือดัชนี ${lo}`:`ถ้ามี ${x} ต้องอยู่ที่ดัชนี ${lo} จึงสรุปได้ว่าไม่มี ${x} ในอาเรย์`)
+    :`lo &lt; len(a): <b>${lo} &lt; ${n}</b> เป็น ${yes(false)} `+(n?`ทุกตัวน้อยกว่า ${x} `:'อาเรย์ว่าง ')+'จึงไม่ตรวจ a[lo]',
+    {key:true,cmp:{i:lo,t:inside?`${a[lo]} == ${x} ?`:`${lo} < ${n} ?`},pick:hit?0:1,ask:{q:`ลูปจบที่ lo = hi = <b>${lo}</b> `+(inside?`และ a[${lo}] = <b>${a[lo]}</b>`:`ซึ่งเท่ากับ len(a)`)+` เมื่อค้นหา x = <b>${x}</b> ต้องคืนค่าใด`,o:[`คืนค่า ${lo}`,'คืนค่า -1']}});
+  ret=hit?lo:-1;const end=n?` ลูปทำงาน ${adj} รอบ ไม่เกิน ⌊log₂ ${n}⌋ + 1 = ${maxRounds(n)} รอบตามทฤษฎีบท 11.1`:'';
+  const dup=a.filter(y=>y===x).length;
+  add(hit?11:12,(hit?`คืนค่า <b>${lo}</b> คือดัชนีที่น้อยที่สุดที่ a[i] = ${x}`+(dup>1?` จากทั้งหมด ${dup} ตำแหน่ง`:''):`คืนค่า <b>-1</b> เพราะไม่พบ ${x} ในอาเรย์`)+end,{key:true,done:1,move:hit?{i:lo,t:`คืนค่า ${lo}`}:{i:lo,t:'คืนค่า -1',no:1}});
+  return{q,steps,rows,a,x,code:CODE.split('\n'),ret,rounds:adj,cmps}
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const DEF=[2,4,4,4,7,9,12,15],DEFX=4,MIN=0,MAX=16; // ตัวอย่างในตารางที่ 11.1
+let save={};try{save=JSON.parse(localStorage.getItem('binarysearch-v1'))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.nums)save={...save,...hot};
+const okList=a=>Array.isArray(a)&&a.length>=MIN&&a.length<=MAX&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=999);
+const asc=a=>a.slice().sort((p,q)=>p-q),okX=x=>Number.isInteger(x)&&x>=0&&x<=999;
+let nums=okList(save.nums)?asc(save.nums):DEF.slice(),x=okX(save.x)?save.x:DEFX;
+let T,cur=0,timer=0,playing=false,tab='trace',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({nums,x,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem('binarysearch-v1',JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+
+/* ---------- โค้ด Python ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const paint=s=>s.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|return|for|in|while|and|not|True|False)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^(binary_search|len)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>$('code').innerHTML=T.code.map((l,i)=>`<div><i>${i+1}</i><span>${paint(l)||' '}</span></div>`).join('');
+
+/* ---------- วาดแผนผัง ---------- */
+// svg#live = อาเรย์จริง ตรึงไว้บนสุด, svg#svg = ประวัติ แถวละหนึ่งรอบ เหมือนรูปที่ 11.2 ของตำรา
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['back','cells']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+for(const l of['live','ltop']){layers[l]=document.createElementNS(NS,'g');live.append(layers[l])}
+const CH=42,GUT=106,NOTE=168,ROW=112,TOP=14,XY=8,AY=106,LH=240;let P=60,W=640,AX=0;
+const X=i=>AX+GUT+i*P,CX=i=>X(i)+P/2,Y=r=>TOP+r*ROW;
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const s=T.steps[cur],a=T.a,n=a.length,want=new Map(),cw=P-10;
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const cell=(layer,key,x,y,val,cls,from)=>want.set(key,{layer,tag:'cell',pos:[x,y],val,cls,from,cw});
+  const lab=(key,x,y,t,cls='')=>want.set(key,{layer:'live',tag:'lab',pos:[x,y],val:t,cls:'ptr '+cls});
+  const pill=(key,x,y,t,cls)=>{const w=t.length*12.2+20,h=w/2+4;want.set(key,{layer:'ltop',tag:'pill',pos:[Math.min(Math.max(x,AX+GUT-8+w/2),W-h),y],val:t,cls:'pill '+cls,w})};
+  // น้ำเงิน = น้อยกว่า x, ม่วง = มากกว่าหรือเท่ากับ x ตามลูปอินแวเรียนท์ของทฤษฎีบท 11.1
+  const side=(i,lo,hi)=>lo!=null&&i<lo?'L dim':hi!=null&&i>=hi?'R dim':'N';
+  const found=s.ret>=0?s.ret:null;
+  put('live','lt','text',{class:'key',x:AX+GUT-20,y:AY+27},'a');
+  if(s.round)put('live','lr','text',{class:'key lt',x:AX+4,y:AY-14},`รอบที่ ${s.round}`);
+  if(s.hi!=null&&s.lo<s.hi)put('live','lf','rect',{class:'frame act',x:X(s.lo)+1,y:AY-7,width:(s.hi-s.lo)*P-2,height:56,rx:9});
+  a.forEach((v,i)=>{cell('live','L'+i,X(i)+5,AY,v,i===found?'G':s.cmp?.i===i?'C':i===s.mid&&!s.move?'N mid':side(i,s.lo,s.hi));
+    put('live','li'+i,'text',{class:'idx',x:CX(i),y:AY+64},i)});
+  if(s.hi===n||s.lo===n){put('live','lo','rect',{class:'slot',x:X(n)+5,y:AY,width:cw,height:CH,rx:6});put('live','ln','text',{class:'idx',x:CX(n),y:AY+64},n)} // ช่องถัดจากตัวสุดท้าย ไม่มีข้อมูล
+  // ตัวชี้ที่อยู่ช่องเดียวกันเรียงซ้อนลงมา
+  const used={};for(const k of['lo','mid','hi'])if(s[k]!=null){const i=s[k],d=used[i]=(used[i]||0)+1;lab('p'+k,CX(i),AY+65+d*21,k,k)}
+  // x ลอยอยู่เหนือช่องที่กำลังเทียบ
+  const at=s.cmp?s.cmp.i:s.move?s.move.i:s.mid,hx=at==null?AX+14:X(at)+5;
+  cell('ltop','X',hx,XY,T.x,'P');lab('px',hx+cw+13,XY+28,'x','px');
+  if(s.cmp||s.move){const c=CX(at),k=s.cmp?'cmp draw':s.move.no?'gone':'swap draw';
+    if(!s.move?.no)put('live',`q${cur}`,'path',{class:k,pathLength:1,d:`M${c} ${XY+CH+2}L${c} ${AY-2}`});
+    pill('qq'+cur,c,(XY+CH+AY)/2,(s.cmp||s.move).t,s.cmp?'q':s.move.no?'no':'sw')}
+  // ประวัติ: สถานะเมื่อเริ่มแต่ละรอบ
+  for(let r=0;r<s.rn;r++){const q=T.rows[r],y=Y(r),ok=q.end&&found!=null;
+    put('back','rl'+r,'text',{class:'key lt',x:AX+4,y:y+27},q.end?'จบรอบ':`รอบที่ ${r+1}`);
+    put('back','ra'+r,'text',{class:'note',x:X(n)+12,y:y+18},q.end?`lo = hi = ${q.lo}`:`lo = ${q.lo}, hi = ${q.hi}`);
+    if(!q.end||s.ret!=null)put('back','rb'+r,'text',{class:'note'+(q.end?' ret':''),x:X(n)+12,y:y+41},q.end?`คืนค่า ${s.ret}`:`mid = ${q.mid}`);
+    if(q.lo<q.hi)put('back','rf'+r,'rect',{class:'frame',x:X(q.lo)+1,y:y-5,width:(q.hi-q.lo)*P-2,height:52,rx:8});
+    a.forEach((v,i)=>{cell('cells',`h${r}.${i}`,X(i)+5,y,v,ok&&i===found?'G':i===q.mid?'N mid':side(i,q.lo,q.hi),r?[X(i)+5,Y(r-1)]:null);
+      put('back',`hi${r}.${i}`,'text',{class:'idx',x:CX(i),y:y+62},i)});
+    for(const[k,i,j,t]of[['l',0,q.lo,'< x'],['g',q.hi,n,'≥ x']])if(i<j){const u=X(i)+8,w=X(j)-8,m=(u+w)/2;
+      put('back',`b${k}${r}`,'path',{class:'brace '+k,d:`M${u} ${y+68}V${y+74}H${w}V${y+68}M${m} ${y+74}V${y+80}`});
+      put('back',`t${k}${r}`,'text',{class:'bt '+k,x:m,y:y+97},t)}}
+  // คำอธิบายสี
+  $('lg').innerHTML=[['P','ค่าที่ค้นหา x'],['Y','ช่วงค้นหา'],['C','mid'],['L','น้อยกว่า x'],['R dim','มากกว่าหรือเท่ากับ x'],['G','คำตอบ']]
+    .map(([c,t])=>`<span><svg width="16" height="16"><rect class="sw ${c}" x="2" y="2" width="12" height="12" rx="3"/></svg>${t}</span>`).join('');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  for(const[k,e]of els)if(!want.has(k)){els.delete(k);
+    if(dir<0&&dur&&e._from)e.animate([{transform:tr(e._pos)},{transform:tr(e._from)}],{duration:dur,easing:'ease-in-out'}).finished.then(()=>e.remove(),()=>e.remove());
+    else e.remove()}
+  for(const[k,w]of want){let e=els.get(k);const fresh=!e;
+    if(w.tag==='lab'){const old=e?._pos;if(fresh){e=mk('g',{});e.append(mk('text',{}))}set(e,{class:w.cls});set(e.children[0],{},w.val);e.style.transform=tr(w.pos);e._pos=w.pos;
+      if(!fresh&&dir&&dur&&(old[0]!==w.pos[0]||old[1]!==w.pos[1]))e.animate([{transform:tr(old)},{transform:tr(w.pos)}],{duration:dur*1.3,easing:'ease-in-out'})}
+    else if(w.tag==='cell'||w.tag==='pill'){
+      if(fresh){e=mk('g',{});e.append(mk('rect',{rx:w.tag==='pill'?11:6}),mk('text',{}))}
+      const[r,t]=e.children,isC=w.tag==='cell',old=e._pos;
+      set(e,{class:isC?'cell '+w.cls:w.cls});
+      if(isC){set(r,{width:w.cw,height:CH});set(t,{x:w.cw/2,y:CH/2+1,style:`font-size:${Math.min(25,(w.cw-4)/1.85)}px`},w.val)}
+      else{const h=34;set(r,{width:w.w,height:h,x:-w.w/2,y:-h/2});set(t,{x:0,y:1,style:'font-size:20px'},w.val)}
+      e.style.transform=tr(w.pos);e._pos=w.pos;e._from=w.from;
+      if(fresh&&dir>0&&dur&&w.from)e.animate([{transform:tr(w.from)},{transform:tr(w.pos)}],{duration:dur,easing:'cubic-bezier(.3,.7,.3,1)'});
+      else if(!fresh&&dir&&dur&&isC&&old&&(old[0]!==w.pos[0]||old[1]!==w.pos[1]))
+        e.animate([{transform:tr(old)},{transform:tr(w.pos)}],{duration:dur*1.3,easing:'ease-in-out'});
+    }else{if(fresh)e=mk(w.tag,{});set(e,w.a,w.text)}
+    if(fresh){els.set(k,e);layers[w.layer].append(e)}}
+  // เลื่อนจอให้เห็นแถวล่าสุดและจุดที่กำลังทำงาน
+  const st=$('stage'),f=s.cmp?.i??s.move?.i??s.mid??s.lo;
+  if(!fit)st.scrollTo({top:s.rn?Math.max(0,(LH+Y(s.rn-1)+ROW)*Z-st.clientHeight):0,left:f==null?0:CX(f)*Z-st.clientWidth/2,behavior:dir&&dur?'smooth':'auto'});
+}
+function size(){
+  const st=$('stage'),w=st.clientWidth,zv=$('zoom').value,n=T.a.length;fit=zv==='fit';const base=fit?.68:+zv;
+  P=Math.min(84,Math.max(52,Math.floor((w/base-GUT-NOTE-8)/Math.max(1,n))));
+  W=Math.max(GUT+n*P+NOTE,w/base-2);AX=(W-GUT-n*P-NOTE)/2;
+  const H=TOP+T.rows.length*ROW;
+  Z=fit?Math.min(1,w/(GUT+n*P+NOTE),st.clientHeight/(H+LH+4)):base;
+  if(fit){W=Math.max(GUT+n*P+NOTE,w/Z-2);AX=(W-GUT-n*P-NOTE)/2}
+  for(const[e,h]of [[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  st.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keys;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null); // aim = ตำแหน่งที่โค้ดกำลังเลื่อนไป ใช้เมื่อกด Next เร็ว
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  draw(dir,calm.matches?0:Math.min(480,step()*.6));
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${i?'R':'L'})">${o}</button>`).join(''):'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+  info();
+}
+function info(){
+  const s=T.steps[cur];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane');
+  const n=T.a.length,cell=c=>`<td>${c}</td>`;
+  if(tab==='trace')p.innerHTML='<table><thead><tr><th>รอบ</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th><th>การปรับช่วง</th></tr></thead><tbody>'+T.rows.slice(0,s.rn).map((q,r)=>`<tr${r===s.rn-1?' class="me"':''}><th>${q.end?'จบรอบ':r+1}</th>`
+    +[q.lo,q.hi,q.mid??'',q.y??'',q.end?(s.ret==null?'':(s.ret<0?q.lo<n?`a[${q.lo}] = ${T.a[q.lo]} `:'lo = len(a) ':`a[${q.lo}] = ${T.x} `)+`คืนค่า ${s.ret}`):r<s.adj?`${q.y} ${q.t?'&lt;':'≥'} ${T.x} จึง ${q.t?'lo':'hi'} = ${q.to}`:''].map(cell).join('')+'</tr>').join('')+'</tbody></table>'+(s.rn?'':'<p>แต่ละรอบของ while จะเพิ่มหนึ่งแถว</p>');
+  else if(tab==='vars')p.innerHTML='<dl>'+['x','lo','hi','mid'].filter(k=>k in s.vars).map(k=>`<dt>${k}</dt><dd>${s.vars[k]}</dd>`).join('')+`<dt>รอบ</dt><dd>${s.round||s.adj}</dd><dt>เทียบกับ x</dt><dd>${s.cmps} ครั้ง</dd><dt>a</dt><dd>${py(T.a)}</dd></dl>`;
+  else{const lin=T.ret<0?n:T.ret+1;
+    p.innerHTML='<table><thead><tr><th>จำนวนครั้งที่เทียบกับ x</th><th>Linear Search</th><th>Binary Search</th></tr></thead><tbody>'
+    +`<tr class="me"><th>ชุดนี้ x = ${T.x}</th>${cell(lin)+cell(T.cmps)}</tr>`+[8,1000,100000,1000000].map(m=>`<tr><th>n = ${m.toLocaleString('en')} มากที่สุด</th>${cell(m.toLocaleString('en'))+cell(maxRounds(m)+1)}</tr>`).join('')+'<tr><th>เวลาเมื่อแย่ที่สุด</th><td>Θ(n)</td><td>Θ(log n)</td></tr>'
+    +'</tbody></table><p>Linear Search ในตารางหยุดเมื่อพบ x ตัวแรก ส่วน Binary Search นับการเทียบในลูปและการตรวจ a[lo] == x อีก 1 ครั้ง</p><p>ข้อมูลน้อย Linear Search อาจเทียบน้อยกว่า แต่เมื่อ n มาก Binary Search เร็วกว่ามาก โดยข้อมูลต้องเรียงแล้ว</p>'}
+  p.scrollTop=tab==='trace'?p.scrollHeight:0}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+function load(){stop();answers={};
+  T=build({a:nums,x});T.keys=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);showCode();$('x').value=x;
+  cur=0;for(const e of els.values())e.remove();els.clear();
+  $('nums').innerHTML=nums.map((v,i)=>`<span class="num"><input id="n${i}" inputmode="numeric" maxlength="3" value="${v}" aria-label="ค่าที่ index ${i}" autocomplete="off"><button type="button" data-x="${i}" aria-label="ลบ ${v} ที่ index ${i}" ${nums.length<=MIN?'disabled':''}>×</button></span>`).join('');
+  keep();size();show(0)}
+const err=(t,m='')=>{$('err').textContent=t;$('msg').textContent=m};
+// Binary Search ใช้ได้เฉพาะอาเรย์ที่เรียงแล้ว จึงเรียงให้ทุกครั้งที่ตัวเลขเปลี่ยน
+function use(a){const b=asc(a),moved=String(a)!==String(b);nums=b;err('',moved?'เรียงตัวเลขจากน้อยไปมากให้แล้ว เพราะ Binary Search ใช้ได้เฉพาะอาเรย์ที่เรียงแล้ว':'');load()}
+$('find').onsubmit=e=>{e.preventDefault();const v=$('x').value.trim();
+  if(!/^\d{1,3}$/.test(v)){$('x').value=x;return err('ค่าที่ค้นหาต้องเป็นจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)')}
+  if(+v===x&&$('err').textContent)return; // Enter ส่ง change แล้วตามด้วย submit: คงข้อความผิดพลาดไว้
+  err('');x=+v;load()};
+$('x').onchange=()=>$('find').requestSubmit();
+live.onclick=e=>{const c=e.target.closest('.cell');if(c&&!c.classList.contains('P')){err('');x=+c.textContent;load()}}; // กดกล่องเพื่อค้นหาค่านั้น
+$('nums').onchange=e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();
+  if(!/^\d{1,3}$/.test(v)){e.target.value=nums[i];return err('กรอกได้เฉพาะจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)')}
+  use(nums.map((o,k)=>k===i?+v:o))};
+$('nums').onclick=e=>{const b=e.target.closest('[data-x]');if(b){err('');nums.splice(+b.dataset.x,1);load()}};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('newnum').value.split(/[\s,]+/).filter(Boolean);
+  if(!t.length)return err('พิมพ์ตัวเลขที่ต้องการเพิ่มก่อน');
+  const bad=t.find(x=>!/^\d{1,3}$/.test(x));
+  if(bad)return err(`เพิ่ม "${bad}" ไม่ได้ กรอกได้เฉพาะจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)`);
+  if(nums.length+t.length>MAX)return err(`ใส่ได้ไม่เกิน ${MAX} ตัว ตอนนี้มี ${nums.length} ตัว`);
+  $('newnum').value='';use([...nums,...t.map(Number)])};
+$('rand').onclick=()=>{err('');const n=nums.length||DEF.length,R=k=>Math.floor(Math.random()*k);nums=asc(Array.from({length:n},()=>R(999)+1));
+  if(n>3&&R(2)){const i=R(n-2);nums[i+1]=nums[i+2]=nums[i]} // ครึ่งหนึ่งของการสุ่มมีค่าซ้ำ
+  x=R(4)?nums[R(n)]:R(999)+1;load()};
+$('reset').onclick=()=>{err('');nums=DEF.slice();x=DEFX;load()};
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keys.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{const a=e.target.dataset.a;if(!a)return;answers[cur]=+a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size()};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size()}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>

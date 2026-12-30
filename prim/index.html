@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Prim's Algorithm ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนอัลกอริทึมของ Prim (Prim's Algorithm) หาทรีแผ่ทั่วที่มีน้ำหนักน้อยที่สุด (Minimum Spanning Tree) การตัด ไลต์เอดจ์ และไพออริตีคิวแบบ interactive. Students step forward and back through Prim on a weighted road graph, choose the root, change edge weights or close edges, and watch the cut, crossing edges, light edge, min-heap pairs, stale entries, key, parent and the growing tree while the running line of Python is highlighted. Includes a round-by-round table, an example of what breaks without the done check and a quiz. An MST visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#dept{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#d5e6f8}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#ops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px 0;background:var(--side)}
+#opt{display:flex;gap:4px;overflow-x:auto;padding:3px;margin:-3px}
+#opt button{flex:none;padding:0 12px}
+#opt .en,#acts .en{display:block;font-size:12px;font-weight:500;line-height:13px}
+button:has(>.en){line-height:18px}
+.par{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}.par label{display:flex;gap:6px;align-items:center;font-weight:600}.par[hidden]{display:none}
+.par input{width:60px;text-align:center;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;font-weight:600}
+.par select{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;padding:0 6px}
+#err.info{color:var(--Li)}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(430px,40vw,600px));min-height:0}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:2/4}#mode{grid-column:1/5}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+[hidden]{display:none!important}
+#ord{font-weight:600;font-size:15px}
+#ops .par{gap:4px 6px}#ops button{padding:0 10px}@media(min-width:561px){#nums{gap:4px}.num input{width:37px}.num button{width:21px}#add input{width:96px}#data{gap:6px}#data>button{padding:0 10px}}
+#quiz button.plain{color:var(--Li);font-size:16px}
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.wire.old,.wire.nil{stroke-dasharray:6 6}.wire.nil{stroke:var(--Cl);stroke-width:3}.ax{font:600 16px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;fill:var(--soft)!important}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+/* กราฟ */
+.ax{font-size:20px!important}.axs{font:500 16px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;fill:var(--soft)!important}.idx{font-size:19px}#say.end{display:flex;gap:16px;align-items:center;justify-content:space-between}#say.end #quiz{margin:0;flex:none}#say.end #fb:empty{display:none}
+#ops{padding:6px 16px}#hint{color:var(--soft);font-size:14px;font-weight:500}.par label[hidden]{display:none}
+.wire{stroke-width:2.5}.wire.tree{stroke:var(--sky);stroke-width:6}.wire.back{stroke:var(--Cl);stroke-width:3;stroke-dasharray:8 6}
+.wire.off{stroke:var(--line);stroke-width:2;stroke-dasharray:2 7}.shut{font-size:26px;font-weight:600;fill:var(--bad)!important}
+.arr{fill:var(--G)}.hit{fill:transparent;stroke:transparent;stroke-width:26;cursor:pointer;pointer-events:all}circle.hit{stroke-width:0}
+line.hit:hover{stroke:var(--yellow);stroke-opacity:.35}line.hit:focus-visible{stroke:var(--yellow);stroke-opacity:.6;outline:0;box-shadow:none}circle.hit:hover{stroke:var(--yellow);stroke-width:5}
+.val{font-size:18px;font-weight:600;fill:var(--soft)!important}.val.now{fill:var(--Gi)!important}
+#pane mark{background:var(--C);color:#1d1000;border-radius:4px;padding:0 5px}#pane dt.me,#pane dt.me+dd{color:var(--ink);background:var(--hl);color:var(--hlink)}#pane dl{align-items:baseline}
+@media(max-width:560px){#ops{padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+/* Prim */
+.cell.X rect{fill:var(--bad);stroke:var(--bad)}.cell.X text{fill:#fff}:root[data-mode=dark] .cell.X text{fill:#1d0a08}
+.wire.cross{stroke:var(--sky);stroke-width:2.5}.wire.cmp{stroke:var(--Cl);stroke-width:5}#pane tr.sum td{font-weight:600;border-bottom:0}#pane th{white-space:nowrap}#tabs button{padding:0 9px}
+.wt{font-size:20px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:9;stroke-linejoin:round}.wt.now{fill:var(--Cl)!important;font-size:24px}
+.arr.tree{fill:var(--sky);stroke:none}.arr.on{fill:var(--G);stroke:none}
+line.hit.sel{stroke:var(--yellow);stroke-opacity:.55}#ew{width:64px}
+#pane table{border-collapse:collapse;width:100%;font-size:13.5px}#pane th{font:600 13.5px "IBM Plex Sans Thai",sans-serif;color:var(--soft);text-align:left;position:sticky;top:-8px;background:var(--panel)}#pane th,#pane td{padding:3px 8px 3px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+#pane tr.me td{background:var(--hl);color:var(--hlink)}.nb{white-space:nowrap}#pane td.th{font-family:"IBM Plex Sans Thai",sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <img src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <div><h1>12.10 อัลกอริทึมของ Prim (Prim's Algorithm)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 12 อัลกอริทึมแบบละโมบ (Greedy Algorithms)</span></p></div>
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="ops" aria-label="การดำเนินการ">
+  <div id="opt"><button class="plain" type="button" data-op="prim">12.10 Prim</button><button class="plain" type="button" data-op="bad">ถ้าไม่ตรวจ done[v] <span class="en">(Without Check)</span></button></div>
+  <div class="par" id="ps"><label>ราก r = <select id="vs"></select></label><button class="plain" id="fig" type="button">ดูการตัดในรูปที่ 12.5 (ก)</button><button class="plain" id="reset" type="button">ค่าเริ่มต้น</button></div>
+  <div class="par" id="pe"><label><span id="en"></span><input id="ew" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="plain" id="shut" type="button"></button></div>
+  <span id="hint"></span><div id="err" role="alert"></div>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="กราฟ ฮีป และอาเรย์"><svg id="live" aria-hidden="true"></svg><svg id="svg" role="group" aria-label="กราฟ"></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="tab">ตารางการทำงาน</button><button role="tab" data-t="cut">การตัด</button><button role="tab" data-t="adj">รายการประชิด</button><button role="tab" data-t="vars">ตัวแปร</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="1">100%</option><option value=".85">85%</option><option value=".68" selected>68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: PRIM ในหัวข้อ 12.10 ได้จากอัลกอริทึม 12.7 เมื่อเปลี่ยน dist เป็น key
+   และแก้บรรทัดที่ 17 กับ 18 (None ใน Python = NIL ในตำรา)
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const CODE=`import heapq
+INF = float("inf")  # แทน ∞
+
+def prim(G, r):
+    key = [None] * G.n
+    parent = [None] * G.n
+    done = [None] * G.n
+    for v in range(G.n):
+        key[v] = INF
+        parent[v] = None
+        done[v] = False
+    key[r] = 0
+    H = []
+    heapq.heappush(H, (0, r))  # HEAP-INSERT
+    while len(H) > 0:
+        d, u = heapq.heappop(H)  # HEAP-EXTRACT-MIN
+        if not done[u]:  # ถ้าเป็น True คู่นี้ล้าสมัย
+            done[u] = True  # u เข้าทรีแล้ว
+            for v, w in G.Adj[u]:
+                if not done[v] and w < key[v]:
+                    key[v] = w
+                    parent[v] = u
+                    heapq.heappush(H, (key[v], v))
+    return key, parent`.split('\n');
+/* ตัวอย่างที่ผิด: ไม่ตรวจ done[v] ตามที่ตำราอธิบายในหัวข้อ 12.10 */
+const CODE_BAD=CODE.map(l=>l.replace('if not done[v] and w < key[v]:','if w < key[v]:  # ขาด not done[v]'));
+
+/* at[v] = ตำแหน่ง [x, y] เป็นพิกัดในรูปที่ 12.6 (วางเหมือนรูปที่ 12.5), side[v] = ด้านที่แสดง key (T บน, B ล่าง, L ซ้าย, R ขวา)
+   E = [u, v, น้ำหนัก] */
+const GRAPH={n:9,at:[[85,152],[182,62],[182,240],[303,62],[303,240],[390,152],[445,301],[494,62],[571,178]],side:'LTBTBRBTR',
+  E:[[0,1,120],[0,2,80],[1,3,90],[2,4,150],[3,5,60],[4,5,70],[4,6,200],[5,7,110],[6,8,90],[7,8,100]]};
+const OPS={prim:CODE,bad:CODE_BAD};
+
+const safe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const py=v=>Array.isArray(v)?'['+v.map(py).join(', ')+']':v==null?'None':v===true?'True':v===false?'False':v===Infinity?'∞':String(v);
+const pr=p=>`(${p[0]}, ${p[1]})`;
+const ek=(u,v)=>Math.min(u,v)+'-'+Math.max(u,v),en=(u,v)=>ek(u,v).replace('-','–');
+const setOf=a=>'{'+a.join(', ')+'}';
+
+/* heapq ของ Python: ทำงานเหมือนกันทุกขั้น ลำดับใน H จึงตรงกับของจริง */
+const less=(a,b)=>a[0]<b[0]||a[0]===b[0]&&a[1]<b[1];
+function up(h,lo,i){const x=h[i];while(i>lo){const p=(i-1)>>1;if(!less(x,h[p]))break;h[i]=h[p];i=p}h[i]=x}
+const heappush=(h,x)=>{h.push(x);up(h,0,h.length-1)};
+function heappop(h){const last=h.pop();if(!h.length)return last;const top=h[0],n=h.length;let i=0,c=1;h[0]=last;
+  while(c<n){if(c+1<n&&!less(h[c],h[c+1]))c++;h[i]=h[c];i=c;c=2*i+1}h[i]=last;up(h,0,i);return top}
+
+/* น้ำหนักรวมน้อยที่สุดของส่วนที่ไปถึงจาก r ด้วยวิธีของ Kruskal ใช้ตรวจคำตอบในขั้นสุดท้ายเท่านั้น */
+function kruskal(n,E,r){const c=Array.from({length:n},(_,i)=>i),T=[];
+  for(const[u,v,w]of[...E].sort((a,b)=>a[2]-b[2]))if(c[u]!==c[v]){const x=c[u],y=c[v];c.forEach((k,i)=>{if(k===x)c[i]=y});T.push([u,v,w])}
+  return T.filter(e=>c[e[0]]===c[r]).reduce((x,e)=>x+e[2],0)}
+
+/* q = {op: 'prim' หรือ 'bad' (ไม่ตรวจ done[v]), r: ราก, w: {'4-5': น้ำหนักใหม่ หรือ null = ปิดเส้น}, G: กราฟอื่น (ใช้ตอนทดสอบ)} */
+function build(q){
+  const G=q.G||GRAPH,bad=q.op==='bad',n=G.n,W=q.w||{},E=G.E.map(([u,v,w])=>{const k=ek(u,v);return[u,v,k in W?W[k]:w]}),open=E.filter(e=>e[2]!=null);
+  const Adj=Array.from({length:n},()=>[]);for(const[u,v,w]of open){Adj[u].push([v,w]);Adj[v].push([u,w])}Adj.forEach(a=>a.sort((x,y)=>x[0]-y[0]));
+  const r=q.r??0,steps=[],rows={},H=[],order=[],table=[],vars={r};
+  let cur=null,pop=null,checks=0,stale=0;
+  const B=v=>`<b>${safe(py(v))}</b>`,P=p=>`<b>${pr(p)}</b>`,N=(u,v)=>`<b>${en(u,v)}</b>`;
+  // การตัด (S, V − S): S คือจุดยอดที่ done = True
+  const cutNow=()=>{const S=[],R=[];for(let v=0;v<n;v++)(rows.done?.[v]?S:R).push(v);
+    const cross=open.filter(([u,v])=>!!rows.done?.[u]!==!!rows.done?.[v]),m=Math.min(...cross.map(e=>e[2]));return{S,R,cross,light:cross.filter(e=>e[2]===m)}};
+  // เส้นของทรีขณะนี้ คือเส้น parent[v]–v ของทุก v ที่ done = True (ไม่นับซ้ำ)
+  const treeNow=()=>{const m=new Map();(rows.parent||[]).forEach((p,v)=>{if(p!=null&&rows.done[v])m.set(ek(p,v),Adj[p].find(e=>e[0]===v)[1])});return m};
+  const add=(line,text,x={})=>{const c={};for(const k in rows)c[k]=rows[k].slice();
+    const mark={};for(let v=0;v<n;v++)if(c.done?.[v])mark[v]='G';else if(c.key?.[v]!=null&&c.key[v]!==Infinity)mark[v]='L';
+    if(cur!=null)mark[cur]='P';if(x.look!=null)mark[x.look]='C';
+    const vs={};for(const k in vars)vs[k]=py(vars[k]);
+    steps.push({line,text,key:false,rows:c,q:H.map(p=>p.slice()),old:H.map(([d,v])=>!!c.done[v]||d>c.key[v]),pop,cur,checks,vars:vs,cut:cutNow(),total:[...treeNow().values()].reduce((a,b)=>a+b,0),
+      table:table.map(t=>({...t,dec:t.dec.slice()})),...x,mark:{...mark,...x.mark}})};
+  const K={key:true};
+
+  add(0,bad?`ตัวอย่างที่ผิด: ตัดเงื่อนไข <b>not done[v]</b> ในบรรทัดที่ 20 ออก กด Next เพื่อดูว่าทรีที่ได้ผิดอย่างไร`
+    :`กราฟมี ${n} จุดยอด ${open.length} เส้นเชื่อม ตัวเลขบนเส้นคือน้ำหนัก กด Next เพื่อหาทรีแผ่ทั่วที่มีน้ำหนักน้อยที่สุด (MST) โดยเริ่มจากราก r = ${B(r)}`,{...K,mark:{[r]:'P'}});
+  const key=rows.key=Array(n).fill(null);add(5,'สร้างอาเรย์ key สำหรับเก็บน้ำหนักของเส้นที่เบาที่สุดที่เชื่อมแต่ละจุดยอดกับทรี');
+  const parent=rows.parent=Array(n).fill(null);add(6,'สร้างอาเรย์ parent สำหรับเก็บปลายอีกด้านของเส้นนั้น');
+  const done=rows.done=Array(n).fill(null);add(7,'สร้างอาเรย์ done สำหรับบอกว่าจุดยอดอยู่ในทรีแล้วหรือไม่');
+  for(let v=0;v<n;v++){vars.v=v;add(8,`v = ${B(v)}`);key[v]=Infinity;add(9,`key[${v}] = <b>∞</b> เพราะยังไม่พบเส้นที่เชื่อมกับทรี`);add(10,`parent[${v}] = <b>None</b> (NIL ในตำรา)`);done[v]=false;add(11,`done[${v}] = <b>False</b> เพราะยังไม่อยู่ในทรี`)}
+  add(8,'ทุกจุดยอดมี key = <b>∞</b>, parent = <b>None</b> และ done = <b>False</b>',K);
+  key[r]=0;add(12,`key[${r}] = <b>0</b> เพื่อให้ราก ${B(r)} ถูกนำออกจากฮีปเป็นจุดแรก`);vars.H=H;add(13,'สร้างฮีปว่าง');
+  heappush(H,[0,r]);add(14,`key[${r}] = <b>0</b> แล้วเพิ่มคู่ ${P([0,r])} ลงในฮีป แต่ละคู่คือ (key, จุดยอด)`,K);
+  for(let no=1;;no++){
+    if(!H.length){add(15,'ฮีปว่างแล้ว จึงออกจาก while',K);break}
+    add(15,`ฮีปยังมี ${H.length} คู่ จึงทำต่อ`);
+    // โหมดทาย: ให้เลือกไลต์เอดจ์ ถ้าคู่ที่จะนำออกล้าสมัยหรือไม่มีเส้นอื่นให้เทียบ ให้เลือกคู่ในฮีปแทน
+    const top=H[0],cut=cutNow(),heavy=cut.cross.reduce((a,e)=>!a||e[2]>a[2]?e:a,null);let ask={};
+    const L=done[top[1]]||parent[top[1]]==null?null:[parent[top[1]],top[1]];
+    if(L&&heavy[2]>top[0]){const o=[ek(...L),ek(heavy[0],heavy[1])].sort();
+      ask={pick:o.indexOf(ek(...L)),ask:{q:`การตัดที่ S = <b>${setOf(cut.S)}</b> เส้นใดเป็นไลต์เอดจ์ที่จะเพิ่มลงในทรี`,o:o.map(k=>'เส้น '+k.replace('-','–'))}}}
+    else if(H.length>1){const two=[top,H[H.length-1]].sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ask={pick:two.indexOf(top),ask:{q:`ในฮีปมี ${H.map(P).join(' ')} คู่ใดถูกนำออก`,o:two.map(pr)}}}
+    const many=H.length>1;pop=heappop(H);const[d,u]=pop;cur=u;vars.d=d;vars.u=u;const row={no,pop,edge:null,dec:[],heap:null,stale:false};table.push(row);
+    const X0=L?{light:L}:{};
+    add(16,`รอบที่ ${no}: นำคู่ ${P(pop)} ออกจากฮีป `+(L?`${many?'เพราะ key น้อยที่สุด':'ซึ่งเป็นคู่เดียวที่เหลือ'} เส้น ${N(...L)} น้ำหนัก ${B(d)} จึงเป็น<b>ไลต์เอดจ์</b>ของการตัดที่ S = <b>${setOf(cut.S)}</b>`
+      :no===1?`ซึ่งเป็นคู่ของราก ได้ u = ${B(u)}`:`${many?'เพราะ key น้อยที่สุด':'ซึ่งเป็นคู่เดียวที่เหลือ'} ได้ u = ${B(u)}`),{...K,...ask,...X0});
+    const A={ask:{q:`นำคู่ ${P(pop)} ออกมาแล้ว ต้องทำอะไรต่อ`,o:[`เพิ่มจุดยอด ${u} ลงในทรี`,'ข้าม เพราะคู่นี้ล้าสมัย']},pick:done[u]?1:0};
+    if(done[u]){stale++;row.stale=true;add(17,`done[${u}] = <b>True</b> จุดยอด ${B(u)} อยู่ในทรีแล้ว คู่ ${P(pop)} จึงเป็น<b>รายการที่ล้าสมัย</b> (Stale Entry) และถูกข้าม`,{...K,...A,look:u,tag:`done[${u}] = True`})}
+    else{
+      const what=L?`เพิ่มเส้น ${N(...L)} น้ำหนัก ${B(d)} ลงในทรี`:`ให้ราก ${B(u)} เป็นจุดยอดแรกของทรี`;
+      add(17,`done[${u}] = <b>False</b> จุดยอด ${B(u)} ยังไม่อยู่ในทรี จึง${what}`,{...K,...A,...X0});
+      done[u]=true;order.push(u);if(L)row.edge=[...L,d];add(18,`done[${u}] = <b>True</b> จุดยอด ${B(u)} อยู่ในทรีแล้ว S = <b>${setOf(cutNow().S)}</b>`);
+      for(const[v,w]of Adj[u]){vars.v=v;vars.w=w;const X={look:v,probe:[u,v]};add(19,`จุดยอดประชิดตัวต่อไปของ ${B(u)} คือ v = ${B(v)} น้ำหนัก w = ${B(w)}`,X);
+        const was=key[v],inT=done[v],yes=w<was&&(bad||!inT),stop=inT&&!bad;checks++;
+        add(20,stop?`done[${v}] = <b>True</b> จุดยอด ${B(v)} อยู่ในทรีแล้ว จึงไม่เปลี่ยน`+(w<was?` ถ้าไม่ตรวจ done[${v}] เส้นนี้จะเปลี่ยน parent[${v}] เพราะ ${w} น้อยกว่า key[${v}] = ${was}`:'')
+          :`เส้น ${N(u,v)} มีน้ำหนัก w = ${B(w)} `+(yes?`น้อยกว่า key[${v}] = ${B(was)} จึงลด key ของ ${B(v)}`+(inT?` <b>ทั้งที่ ${v} อยู่ในทรีแล้ว</b>`:''):`ไม่น้อยกว่า key[${v}] = ${B(was)} จึงไม่เปลี่ยน`),
+          {...K,...X,tag:stop?`done[${v}] = True`:`${w} < ${py(was)}`,pick:yes?0:1,ask:{q:`เส้น ${N(u,v)} น้ำหนัก w = ${B(w)} ขณะนี้ key[${v}] = ${B(was)} และ done[${v}] = ${B(inT)} ต้องทำอะไรต่อ`,o:[`ลด key[${v}]`,'ไม่เปลี่ยน']}});
+        if(yes){const from=parent[v];key[v]=w;row.dec.push([v,w]);add(21,`key[${v}] = ${B(w)}`,X);parent[v]=u;add(22,`parent[${v}] = ${B(u)} เพราะเส้นที่เบาที่สุดของ ${B(v)} ขณะนี้มาจาก ${B(u)}`,X);
+          const had=H.find(p=>p[1]===v&&p[0]===was);heappush(H,[w,v]);
+          add(23,inT?`<b>ผิดตรงนี้:</b> parent[${v}] เปลี่ยนจาก ${B(from)} เป็น ${B(u)} เส้น ${from==null?'':N(from,v)} จึงหายไปจากทรี และคู่ ${P([w,v])} ที่เพิ่มลงในฮีปก็ล้าสมัยทันที`
+            :`key[${v}] = ${B(w)}, parent[${v}] = ${B(u)} แล้วเพิ่มคู่ ${P([w,v])} ลงในฮีป`+(had?` ส่วนคู่เดิม ${P(had)} ยังอยู่ในฮีปและล้าสมัยแล้ว`:''),{...K,look:v,...(inT?{mark:{[v]:'X'}}:{})})}}
+      add(19,`ตรวจจุดยอดประชิดของ ${B(u)} ครบแล้ว`)}
+    row.heap=H.map(p=>p.slice());cur=pop=null}
+  add(24,'return key, parent');
+
+  // ขั้นสุดท้าย: เทียบกับน้ำหนักรวมที่คำนวณแยกด้วยวิธีของ Kruskal
+  const total=steps.at(-1).total,best=kruskal(n,open,r),miss=key.map((_,v)=>v).filter(v=>!done[v]);
+  const linked=v=>{for(let i=0;v!=null&&i<=n;i++){if(v===r)return true;v=parent[v]}return false},lost=order.filter(v=>!linked(v)).sort((a,b)=>a-b),edges=treeNow().size;
+  const skip=stale?` ข้ามคู่ที่ล้าสมัย ${B(stale)} คู่`:'';
+  if(bad)add(0,lost.length?`<b>ผลผิด:</b> parent = ${B(parent)} มีเส้นเชื่อมต่างกันเพียง ${B(edges)} เส้น จากที่ต้องมี ${B(order.length-1)} เส้น จุดยอด <b>${setOf(lost)}</b> ไม่เชื่อมกับราก ${B(r)} จึงไม่ใช่ทรีแผ่ทั่ว`
+      :`กราฟนี้ไม่มีจุดยอดใดถูกเปลี่ยน parent จนทรีผิด ผลจึงบังเอิญถูก ลองเปลี่ยนรากหรือน้ำหนัก`,{...K,done:1,mark:Object.fromEntries(lost.map(v=>[v,'X']))});
+  else add(0,order.length===1?`จุดยอด ${B(r)} ไม่มีเส้นเชื่อมที่เปิดอยู่ ทรีจึงมีจุดยอดเดียว กราฟไม่เชื่อมโยงจึงไม่มีทรีแผ่ทั่ว`
+    :miss.length?`กราฟไม่เชื่อมโยง จึงไม่มีทรีแผ่ทั่ว ได้เฉพาะทรีของจุดยอดที่ไปถึงจากราก ${B(r)} น้ำหนักรวม ${B(total)} ไปไม่ถึง <b>${setOf(miss)}</b>`+skip
+    :`ได้ MST มี ${B(edges)} เส้น น้ำหนักรวม ${B(total)}${total===best?' เท่ากับของ Kruskal':''} เพิ่มจุดยอดตามลำดับ ${B(order)}`+skip,{...K,done:1});
+  return{q,steps,code:OPS[q.op],res:[key,parent],order,stale,total,best,lost,Adj,G,E,r}
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',KEY='prim-v1';
+let op='prim',r=0,w={},sel=null;
+let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.op)save={...save,...hot};
+const BASE=Object.fromEntries(GRAPH.E.map(([u,v,x])=>[ek(u,v),x])),okW=x=>x===null||Number.isInteger(x)&&x>=0&&x<=999;
+if(OPS[save.op])op=save.op;if(Number.isInteger(save.r)&&save.r>=0&&save.r<GRAPH.n)r=save.r;
+if(save.w&&typeof save.w==='object')for(const k in BASE)if(k in save.w&&okW(save.w[k])&&save.w[k]!==BASE[k])w[k]=save.w[k];
+let T,cur=0,timer=0,playing=false,tab='tab',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({op,r,w,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+
+/* ---------- โค้ด Python ---------- */
+const esc=safe;
+const paint=l=>l.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|return|for|in|while|and|is|not|from|import|not|None|True|False)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^(prim|heappush|heappop|range|len|float)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>{$('code').innerHTML=T.code.map((l,i)=>`<div><i>${i+1}</i><span>${paint(l)||' '}</span></div>`).join('');$('code').scrollTop=0};
+
+/* ---------- วาดแผนผัง ---------- */
+// svg#live = ฮีปและคู่ที่นำออก ตรึงไว้บนสุด, svg#svg = กราฟ และอาเรย์ key, parent, done
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['back','lines','cells','top','hit']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+layers.live=document.createElementNS(NS,'g');live.append(layers.live);
+svg.insertAdjacentHTML('afterbegin','<defs>'+['on','tree'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path class="arr ${c}" d="M0 0L10 5L0 10z"/></marker>`).join('')+'</defs>');
+const TOP=72,RH=37;let D=60,GAP=158,TY=316,PW=96,VF=22,W=640,wide=true,LH=66,H=400,GX=200,GX0=80,G1=118,GUT=99,slots=4;
+const VX=v=>GX0+(T.G.at[v][0]-85)/486*GX,VY=v=>TOP+(T.G.at[v][1]-62)/239*GAP;
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+// ปลายเส้นอยู่ที่ขอบวงกลม
+const ends=(u,v,gap=D/2)=>{const a=[VX(u),VY(u)],b=[VX(v),VY(v)],d=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/d*gap,y=(b[1]-a[1])/d*gap;return{x1:a[0]+x,y1:a[1]+y,x2:b[0]-x,y2:b[1]-y}};
+
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const st=T.steps[cur],before=T.steps[cur-1],want=new Map(),n=T.G.n,{key,parent,done}=st.rows;
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const cell=(layer,key,cx,cy,w,h,val,cls,more={})=>want.set(key,{layer,tag:'cell',pos:[cx-w/2,cy-h/2],val:String(val),cls,cw:w,ch:h,...more});
+  const pill=(key,x,y,t,cls)=>{const w=[...t].length*12.2+18,h=w/2+4;want.set(key,{layer:'top',tag:'pill',pos:[Math.min(Math.max(x,h),W-h),y],val:t,cls:'pill '+cls,w})};
+  const tone=v=>st.mark[v]||'N';
+  // แถวบน: ฮีปตามลำดับจริงใน H และคู่ที่นำออก คู่เดิมใช้ key เดียวกัน จึงเคลื่อนจากฮีปมายังช่องคู่ที่นำออก
+  const y0=12,px=wide?10+G1+slots*PW+44+104:10+G1,py0=wide?y0:66;
+  put('live','Qa','text',{class:'ax',x:10,y:y0+(wide?18:28)},'ฮีป H');if(wide)put('live','Qb','text',{class:'axs',x:10,y:y0+38},'(key, จุดยอด)');
+  put('live','Qf','rect',{class:'frame act',x:10+G1-4,y:y0,width:slots*PW+8,height:42,rx:8});
+  put('live','Oa','text',{class:'ax',x:wide?px-104:10,y:py0+28},wide?'คู่ที่นำออก':'นำออก');put('live','Of','rect',{class:'slot',x:px-4,y:py0,width:PW+8,height:42,rx:8});
+  st.q.forEach((p,i)=>cell('live','h'+pr(p),10+G1+i*PW+PW/2,y0+21,PW-6,34,pr(p),st.old[i]?'R':'L',{in:[36,0]}));
+  if(st.pop)cell('live','h'+pr(st.pop),px+PW/2,py0+21,PW-6,34,pr(st.pop),st.table.at(-1).stale&&st.look===st.cur?'R':'P');
+  // เส้นเชื่อม
+  for(const[u,v,w]of T.E){const k=ek(u,v),closed=w==null,p=ends(u,v),e=!closed&&parent&&(parent[v]===u?[u,v]:parent[u]===v?[v,u]:null);
+    const cls=closed?'off':e||!done?'':done[u]&&done[v]?'old':done[u]||done[v]?'cross':'';
+    put('back','e'+k,'line',{class:('wire '+cls).trim(),...p});
+    if(e){const c=done[e[1]]?'on':'tree';put('lines','t'+e.join('-'),'line',{class:'wire '+c,...ends(...e,D/2+2),'marker-end':`url(#arr-${c})`})}
+    const now=st.probe&&ek(...st.probe)===k;
+    put('cells','w'+k,'text',{class:closed?'shut':'wt'+(now||st.light&&ek(...st.light)===k?' now':''),x:(p.x1+p.x2)/2,y:(p.y1+p.y2)/2+(closed?9:7)},closed?'×':w);
+    put('hit','h'+k,'line',{class:'hit'+(k===sel?' sel':''),...p,'data-e':k,tabindex:0,role:'button','aria-pressed':k===sel,'aria-label':`เส้นเชื่อม ${u}–${v} ${closed?'ปิดอยู่':'น้ำหนัก '+w} กดเพื่อแก้`})}
+  if(st.probe){const[u,v]=st.probe;put('lines','probe'+cur,'line',{class:'cmp draw',pathLength:1,...ends(u,v)})}
+  if(st.light)put('lines','light','line',{class:'cmp draw',pathLength:1,...ends(...st.light)});
+  // จุดยอดกลางรูปวางป้ายเงื่อนไขไว้ด้านขวาถ้ามีที่ว่าง ถ้าไม่มีให้วางเฉียงลงทางขวา เพื่อไม่บังน้ำหนักที่กำลังใช้
+  const beside=v=>{const x=VX(v)+D/2+st.tag.length*12.2+34;return T.G.side[v]==='R'&&x<W&&T.G.at.every((_,o)=>VX(o)<=VX(v)||VX(o)-D/2>x||Math.abs(VY(o)-VY(v))>D/2+20)};
+  // จุดยอด พร้อมชื่อตัวแปร และ key ในวงเล็บเหลี่ยม
+  for(let v=0;v<n;v++){const x=VX(v),y=VY(v),sd=T.G.side[v],lr=sd==='L'||sd==='R',sx=sd==='L'?-1:1;
+    cell('cells','v'+v,x,y,D,D,v,tone(v),{big:1});
+    if(v===st.cur)put('cells','ring','circle',{class:'frame act',cx:x,cy:y,r:D/2+6});
+    const who=v===st.cur?'u':v===st.look?'v':v===T.r?'ราก':'',val=key?.[v]!=null?`[${py(key[v])}]`:'',vw=val.length*VF*.6;
+    const now=before&&st.line&&before.rows.key?.[v]!==key?.[v],tagged=st.tag&&v===st.look,vx=lr?x+sx*(D/2+10+vw/2):x,vy=lr?y+VF*.35:sd==='T'?y-D/2-13:y+D/2+VF+5;
+    {if(who&&!tagged)put('cells','n'+v,'text',{class:'ptr side',style:`font-size:${VF+3}px`,x:lr?x+sx*(D/2+(who.length>1?32:18)):val?x-vw/2-VF*(who.length>1?1.7:.7):x,y:lr&&val?vy+VF+2:vy},who);
+      if(val&&!(tagged&&(!lr||beside(v))))put('cells','d'+v,'text',{class:'val side'+(now?' now':''),style:`font-size:${VF}px`,x:vx,y:vy},val)}
+    put('hit','p'+v,'circle',{class:'hit',cx:x,cy:y,r:D/2+4,'data-v':v})}
+  if(st.tag){const v=st.look,sd=T.G.side[v],w=st.tag.length*12.2+18,by=beside(v);
+    pill('q'+cur,VX(v)+(by?D/2+12+w/2:sd==='L'?-50:sd==='R'?w/2+8:0),by?VY(v)+4:sd==='T'?VY(v)-D/2-21:VY(v)+D/2+24,st.tag,'q')}
+  // อาเรย์ใต้กราฟ
+  const cw=Math.min(100,Math.floor((W-GUT-20)/n)),x0=(W-GUT-n*cw)/2;
+  put('back','ri','text',{class:'ax',x:x0,y:TY-7},'จุดยอด v');
+  for(let v=0;v<n;v++)put('back','i'+v,'text',{class:'idx',x:x0+GUT+v*cw+cw/2,y:TY-7},v);
+  put('cells','sum','text',{class:'key sum',style:'text-anchor:start!important',x:Math.max(10,x0),y:TOP+GAP+D/2+16},`น้ำหนักรวมของทรี = ${st.total}`);
+  ['key','parent','done'].forEach((name,r)=>{const y=TY+2+r*RH,a=st.rows[name]||[];put('back','r'+name,'text',{class:'ax',style:'font-family:"IBM Plex Mono",monospace!important',x:x0,y:y+24},name);
+    for(let v=0;v<n;v++){const val=a[v],old=before?.rows[name]?.[v],now=before&&a.length&&old!==undefined&&old!==val&&st.line;
+      cell('back',name+v,x0+GUT+v*cw+cw/2,y+17,cw-4,34,a.length?py(val):'',now?'G':val==null||val===Infinity||val===false?'N dim':val===true?'G dim':'L dim')}});
+  // คำอธิบายสี
+  const line=c=>`<svg width="26" height="16"><line class="wire ${c}" x1="1" y1="8" x2="25" y2="8"/></svg>`;
+  const dot=c=>`<svg width="16" height="16"><g class="cell ${c}"><rect x="1" y="1" width="14" height="14" rx="7"/></g></svg>`;
+  $('lg').innerHTML=[[dot('P'),'u ที่นำออก'],[dot('C'),'v ที่กำลังตรวจ'],[dot('L'),'นอกทรี มีคู่ในฮีป'],[dot('G'),'อยู่ในทรี (S)'],[dot('R'),'คู่ที่ล้าสมัย'],...(op==='bad'?[[dot('X'),'ผลผิด']]:[]),[line('on'),'เส้นในทรี'],[line('cmp'),'ไลต์เอดจ์หรือเส้นที่กำลังตรวจ'],[line('tree'),'เส้นที่ให้ค่า key'],[line('cross'),'ครอสซิงเอดจ์อื่น'],[line('old'),'ไม่อยู่ในทรี'],['<b class="mono">[80]</b>','ค่า key']].map(([a,b])=>`<span>${a}${b}</span>`).join('');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  for(const[k,e]of els)if(!want.has(k)||want.get(k).tag!==e._tag){els.delete(k);e.remove()}
+  for(const[k,w]of want){let e=els.get(k);const fresh=!e;
+    if(w.tag==='cell'||w.tag==='pill'){
+      if(fresh){e=mk('g',{});e.append(mk('rect',{rx:w.tag==='pill'?11:w.big?D/2:6}),mk('text',{}))}
+      const[r,x]=e.children,isC=w.tag==='cell',old=e._pos;
+      set(e,{class:isC?'cell '+w.cls:w.cls});
+      if(isC){set(r,{width:w.cw,height:w.ch});set(x,{x:w.cw/2,y:w.ch/2+1,style:`font-size:${w.big?26:Math.min(22,(w.cw-6)/(Math.max(1,w.val.length)*.62))}px`},w.val)}
+      else{const h=34;set(r,{width:w.w,height:h,x:-w.w/2,y:-h/2});set(x,{x:0,y:1,style:'font-size:20px'},w.val)}
+      e.style.transform=tr(w.pos);e._pos=w.pos;
+      if(dir&&dur&&isC){const from=fresh?w.in&&dir>0?[w.pos[0]+w.in[0],w.pos[1]]:null:old&&(old[0]!==w.pos[0]||old[1]!==w.pos[1])?old:null;
+        if(from)e.animate([{transform:tr(from),opacity:fresh?0:1},{transform:tr(w.pos),opacity:1}],{duration:dur,easing:'ease-in-out'})}
+    }else{if(fresh)e=mk(w.tag,{});if(!w.a['marker-end'])e.removeAttribute('marker-end');set(e,w.a,w.text);
+      if(fresh&&dir>0&&dur&&k[0]==='t'){const a=w.a,len=Math.hypot(a.x2-a.x1,a.y2-a.y1);e.animate([{strokeDasharray:len,strokeDashoffset:len},{strokeDasharray:len,strokeDashoffset:0}],{duration:dur})}}
+    e._tag=w.tag;
+    if(fresh){els.set(k,e);layers[w.layer].append(e)}}
+  // เลื่อนจอตามจุดที่กำลังทำงาน
+  const el=$('stage'),at=st.look??st.cur??T.r;
+  if(!fit&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2))el.scrollTo({top:st.done||!st.line?0:(LH+VY(at)+90)*Z-(el.clientHeight+LH*Z)/2,left:VX(at)*Z-el.clientWidth/2,behavior:dir&&dur?'smooth':'auto'});
+}
+function size(){
+  const el=$('stage'),cw=el.clientWidth,zv=$('zoom').value;fit=zv==='fit';const base=fit?.68:+zv;
+  W=Math.max(500,Math.floor(cw/base)-1);wide=W>=900;LH=wide?66:120;const small=W<900;G1=wide?118:66;slots=Math.max(4,...T.steps.map(s=>s.q.length));
+  PW=Math.min(100,Math.floor((W-G1-28-(wide?250:0))/(slots+(wide?1:0))));
+  D=small?46:60;VF=small?18:22;GX0=D/2+(small?62:120);GX=Math.min(1000,W-2*GX0);GX0=(W-GX)/2;
+  // ใช้ความสูงของคอลัมน์ซ้ายซึ่งไม่เปลี่ยนตามความยาวของคำอธิบาย กราฟจึงไม่ขยับระหว่างเดินขั้นตอน
+  const rows=3*RH+8,rest=LH+TOP+D/2+VF+36+rows,room=innerWidth>=980?($('left').clientHeight-130)/base:0;
+  GAP=Math.min(480,Math.max(155,room-rest));TY=TOP+GAP+D/2+VF+36;H=TY+rows;
+  Z=fit?Math.min(1.3,cw/W,(el.clientHeight-2)/(H+LH)):base;
+  for(const[e,h]of[[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  el.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keyed;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null);
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  // ก่อนตอบ ให้แสดงภาพของขั้นก่อนหน้า เพื่อไม่ให้ภาพเฉลยคำตอบ
+  if(wait){const real=cur;cur=Math.max(0,cur-1);draw(dir,calm.matches?0:Math.min(480,step()*.6));info();cur=real}
+  else{draw(dir,calm.matches?0:Math.min(480,step()*.6));info()}
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${'LR'[i]})">${o}</button>`).join('')
+    :'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+}
+function info(){
+  const s=T.steps[cur];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane');
+  const nb=x=>`<span class="nb">${x}</span>`;
+  if(tab==='tab')p.innerHTML='<table><tr><th>รอบ</th><th>คู่ที่นำออก</th><th>เส้นที่เพิ่ม</th><th>key ที่ลดลง</th><th>ฮีปหลังจบรอบ</th></tr>'+s.table.map((t,i)=>`<tr${i===s.table.length-1&&!s.done?' class="me"':''}><td>${t.no}</td><td>${nb(pr(t.pop))}</td><td class="th">${t.stale?nb('ข้าม (ล้าสมัย)'):t.edge?nb(en(t.edge[0],t.edge[1])):t.no===1?'ราก':''}</td><td>${t.dec.map(([v,d])=>nb(`key[${v}] = ${d}`)).join(', ')||(t.heap?'–':'')}</td><td${t.heap&&!t.heap.length?' class="th"':''}>${t.heap?t.heap.map(p=>nb(pr(p))).join(', ')||'ว่าง':'…'}</td></tr>`).join('')+(s.table.length?`<tr class="sum"><td class="th" colspan="5">น้ำหนักรวมของทรี = ${s.total}</td></tr>`:'')+'</table>';
+  else if(tab==='cut'){const{S,R,cross,light}=s.cut,L=a=>a.map(([u,v,w])=>nb(`${en(u,v)} (${w})`)).join(', ')||'–';
+    p.innerHTML=`<dl><dt>S</dt><dd>${S.length?setOf(S):'ว่าง'}</dd><dt>V − S</dt><dd>${R.length?setOf(R):'ว่าง'}</dd><dt>ครอสซิงเอดจ์</dt><dd>${L(cross)}</dd><dt>ไลต์เอดจ์</dt><dd>${light.length?`<mark>${L(light)}</mark>`:'–'}</dd></dl>`}
+  else if(tab==='adj')p.innerHTML='<dl>'+T.Adj.map((a,u)=>`<dt${u===s.cur?' class="me"':''}>Adj[${u}]</dt><dd>[${a.map(e=>s.probe&&u===s.probe[0]&&e[0]===s.probe[1]?`<mark>${pr(e)}</mark>`:pr(e)).join(', ')}]</dd>`).join('')+'</dl>';
+  else p.innerHTML='<dl>'+Object.entries(s.vars).map(([k,v])=>`<dt>${k}</dt><dd>${k==='H'?'['+s.q.map(pr).join(', ')+']':esc(v)}</dd>`).join('')+`<dt>ตรวจเส้นเชื่อม</dt><dd>${s.checks} ครั้ง</dd><dt>|V|, |E|</dt><dd>${T.G.n}, ${T.E.filter(e=>e[2]!=null).length}</dd></dl>`;
+  if(tab==='tab')p.scrollTop=p.scrollHeight;
+  else if(tab==='adj'){const m=p.querySelector('.me');if(m){const y=m.offsetTop-p.offsetTop;if(y<p.scrollTop||y>p.scrollTop+p.clientHeight-34)p.scrollTop=y-50}}
+  else p.scrollTop=0}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+function load(){stop();answers={};$('err').textContent='';T=build({op,r,w});T.keyed=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);
+  document.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op===op));
+  $('vs').value=r;$('reset').disabled=r===0&&!Object.keys(w).length;
+  pick();showCode();cur=0;const f=document.activeElement?.dataset?.e;for(const e of els.values())e.remove();els.clear();
+  keep();size();show(0);if(f)els.get('h'+f)?.focus({preventScroll:true})}
+// แถบแก้น้ำหนักของเส้นเชื่อมที่เลือก
+function pick(){const on=sel!=null;$('pe').hidden=!on;$('hint').textContent=on?'':'กดจุดยอดเพื่อเลือกราก กดเส้นเพื่อแก้น้ำหนักหรือปิดเส้น';
+  if(on){const x=sel in w?w[sel]:BASE[sel];$('en').textContent=`น้ำหนักของ ${sel.replace('-','–')} =`;$('ew').value=x??'';$('ew').placeholder=x==null?'ปิด':'';$('shut').textContent=x==null?'เปิดเส้น':'ปิดเส้น'}}
+function weigh(x){if(x===BASE[sel])delete w[sel];else w[sel]=x;load()}
+const choose=k=>{sel=sel===k?null:k;$('err').textContent='';pick();draw(0,0)};
+$('vs').innerHTML=GRAPH.at.map((_,v)=>`<option>${v}</option>`).join('');
+$('opt').onclick=e=>{const b=e.target.closest('[data-op]');if(b){op=b.dataset.op;load()}};
+$('vs').onchange=e=>{r=+e.target.value;load()};
+// รูปที่ 12.5 (ก): S = {0, 1, 2} คือก่อนเพิ่มจุดยอดที่ 4 ลงในทรี
+$('fig').onclick=()=>{op='prim';r=0;w={};sel=null;$('quizon').checked=false;tab='cut';load();cur=T.steps.findIndex(s=>s.line===16&&s.cut.S.length===3);show(0)};
+$('reset').onclick=()=>{r=0;w={};sel=null;load()};
+$('ew').onchange=e=>{const v=e.target.value.trim();if(/^\d{1,3}$/.test(v))return weigh(+v);
+  pick();$('err').textContent='น้ำหนักต้องเป็นจำนวนเต็ม 0 ถึง 999'};
+$('ew').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('shut').onclick=()=>weigh((sel in w?w[sel]:BASE[sel])==null?BASE[sel]:null);
+svg.addEventListener('click',e=>{const d=e.target.dataset;if(d.e)choose(d.e);else if(d.v){r=+d.v;load()}});
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keyed.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{const a=e.target.dataset.a;if(!a)return;answers[cur]=+a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size();show(0)};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  if(e.target.dataset?.e){if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target.dataset.e)}if(e.key===' ')return}
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size();show(0)}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>
