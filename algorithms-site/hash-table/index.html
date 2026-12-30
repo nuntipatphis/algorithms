@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Hash Table ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนตารางแฮช (Hash Table) แบบ interactive. Students step through insert, search and delete in a hash table with chaining, linear probing, double hashing and quadratic probing on the same keys, seeing the hash calculation, collisions, probe sequence, DELETED slots and load factor while the running line of Python is highlighted. Navy, sky blue and yellow theme with light and dark modes and a guess-the-next-move quiz. A hash table visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#school{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#eeca2b}#eye{height:46px;width:auto;aspect-ratio:92/52;flex:none}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap;flex:none}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#ops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px 0;background:var(--side)}
+#opt{display:flex;gap:4px;overflow-x:auto;padding:3px;margin:-3px}
+#opt button{flex:none;padding:0 12px}
+#opt .en,#acts .en{display:block;font-size:12px;font-weight:500;line-height:13px}
+button:has(>.en){line-height:18px}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(370px,30vw,460px));min-height:0}
+ #code div{width:auto}#code div>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--n)*1ch);text-indent:calc(var(--n)*-1ch)}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:1/-1;grid-row:2}#eye{height:34px}#school{justify-self:end}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt);stroke:var(--G)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.sw.G.dim{fill:var(--Gt);stroke:var(--G)}.sw.Y{fill:none;stroke:var(--yellow);stroke-width:4}:root:not([data-mode=dark]) .sw.Y{stroke:#f5bd00}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}.key.lt,.note{text-anchor:start!important}.note{font:500 18px "IBM Plex Sans Thai",sans-serif!important;fill:var(--soft)!important}
+.ghost{font-size:22px;fill:var(--soft)!important;opacity:.6}.trail{fill:none;stroke:var(--soft);stroke-width:2}.trail.key1{stroke:var(--R);stroke-width:3;stroke-dasharray:7 5}.mt{fill:var(--soft)}.mk{fill:var(--R)}
+#pane table{border-collapse:collapse;width:100%;font-family:"IBM Plex Sans Thai",sans-serif}#pane th,#pane td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#pane th:first-child{text-align:left}#pane thead th{color:var(--soft);font-weight:500}#pane .me{background:var(--Lt)}#pane table~p{margin:6px 0 0;font-family:"IBM Plex Sans Thai",sans-serif}
+@media(min-width:980px) and (max-width:1500px){h1{font-size:20px}}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+
+/* ตารางแฮช */
+#ops{justify-content:space-between}#acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#acts button{padding:0 12px}
+#kbox,#mbox{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}#kbox{margin-left:8px}#kbox[hidden]{display:none}
+#k,#m{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;font-weight:600;text-align:center}#k{width:60px}#m{padding:0 6px}
+.num.del{border-style:dashed;padding-left:10px}.num.del b{font-size:15px;color:var(--soft)}
+.cell.D rect{fill:var(--side);stroke:var(--soft);stroke-dasharray:6 4}.cell.D.hit rect{stroke:var(--Cl);stroke-width:4}.cell.D text{fill:var(--soft)}
+.cell .sub{font-size:13px;font-weight:500;opacity:.75}
+.tb{fill:var(--panel);stroke:var(--soft);stroke-width:1.5}.tb.on{stroke:#f5bd00;stroke-width:5}:root[data-mode=dark] .tb.on{stroke:var(--yellow)}
+.nil{font-size:17px;fill:var(--soft)!important;opacity:.75}
+.arw{fill:none;stroke:var(--soft);stroke-width:2}.arw.on{stroke:var(--R)}.dot{fill:var(--soft)}
+.hop{fill:none;stroke:var(--soft);stroke-width:2;opacity:.7}.hop.new{stroke:var(--Cl);stroke-width:3.5;opacity:1}.mh{fill:var(--Cl)}
+.fx{font-size:25px;font-weight:600;text-anchor:start!important}.fx.s{fill:var(--Li)}.al{font-size:20px;fill:var(--soft)!important;text-anchor:end!important;white-space:pre}
+.idx.home{fill:var(--Ri)!important;font-weight:600;font-size:20px}
+.fr{font:600 18px "IBM Plex Mono","IBM Plex Sans Thai",sans-serif!important;fill:var(--Li)!important}.runl{fill:none;stroke:var(--L);stroke-width:3}
+.row{fill:var(--side)}.ln{font:500 19px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}.ln.mono{font:500 19px "IBM Plex Mono",monospace!important;white-space:pre}.ln.ok{fill:var(--Gi)!important;font-weight:600!important}.ln.st{fill:var(--Li)!important;font-weight:600!important}
+.qb{fill:var(--C);stroke:var(--Cl);stroke-width:2}.qt{font-size:19px;font-weight:600;fill:#1d1000!important}#pane thead th{position:sticky;top:-8px;background:var(--panel)}
+.sw.D{fill:var(--side);stroke:var(--soft);stroke-dasharray:3 2}
+#quiz .plain{color:var(--ink);font-size:16px}#pane .log :is(td,th):nth-last-child(2){white-space:normal;text-align:left}#pane small{color:var(--soft)}
+@media(max-width:560px){#ops{padding:6px 12px 0}#acts button{padding:0 10px}}
+/* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
+@media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1199px){header p span{display:none}header h1{font-size:20px}}
+@media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
+  <div><h1>8.4–8.5 ตารางแฮช (Hash Table)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 8 ตารางแฮช (Hash Table)</span></p></div>
+  <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="ops" aria-label="วิธีและการดำเนินการ">
+  <div id="opt"><button class="plain" type="button" data-way="chain">8.4 Chaining</button><button class="plain" type="button" data-way="linear">8.5.1 Linear Probing</button><button class="plain" type="button" data-way="double">8.5.2 Double Hashing</button><button class="plain" type="button" data-way="quad">8.5.2 Quadratic Probing</button></div>
+  <div id="acts"><button class="plain" type="button" data-op="build">สร้างตาราง <span class="en">(Build)</span></button><button class="plain" type="button" data-op="insert">แทรก <span class="en">(Insert)</span></button><button class="plain" type="button" data-op="search">ค้นหา <span class="en">(Search)</span></button><button class="plain" type="button" data-op="delete">ลบ <span class="en">(Delete)</span></button><label id="kbox">k = <input id="k" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="คีย์ k"></label></div>
+</section>
+<section id="data" aria-label="คีย์ที่แทรกตามลำดับ">
+  <label id="mbox">m = <select id="m" aria-label="จำนวนช่องของตาราง"><option>5</option><option>7</option><option>11</option><option>13</option></select></label>
+  <div id="nums"></div>
+  <form id="add"><input id="newnum" inputmode="numeric" autocomplete="off" placeholder="เช่น 75 120" aria-label="เพิ่มคีย์"><button class="blue">เพิ่ม</button></form>
+  <button class="plain" id="rand" type="button">สุ่ม</button>
+  <button class="plain" id="reset" type="button">ค่าเริ่มต้น</button>
+  <div id="err" role="alert"></div>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="ตารางแฮช"><svg id="live" aria-hidden="true"></svg><svg id="svg"><defs><marker id="mt" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="mt" d="M0 0L8 4L0 8z"/></marker><marker id="mk" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="mk" d="M0 0L8 4L0 8z"/></marker><marker id="mh" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path class="mh" d="M0 0L8 4L0 8z"/></marker><marker id="ml" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="mt" d="M0 0L8 4L0 8z"/></marker></defs></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="log">ตารางการทำงาน</button><button role="tab" data-t="vars">ตัวแปร</button><button role="tab" data-t="cmp">เทียบ 4 วิธี</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="1">100%</option><option value=".85">85%</option><option value=".68" selected>68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: อัลกอริทึม 8.2 ถึง 8.5
+   การลบ และลำดับการสืบค้นของ Double Hashing กับ Quadratic Probing เขียนตามคำบรรยายในหัวข้อ 8.4, 8.5.1 และ 8.5.2
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const NAME={chain:'Chaining',linear:'Linear Probing',double:'Double Hashing',quad:'Quadratic Probing'};
+const HASH=`def hash_key(k, m):
+    return k % m`;
+const H2=`def h2(k, m):  # ระยะเลื่อน
+    return 1 + k % (m - 1)`;
+const CHAIN={
+insert:`def chained_insert(T, k, v):
+    j = hash_key(k, T.m)
+    x = T.table[j]
+    if x is None:
+        T.table[j] = Node(k, v)  # ลิสต์ว่าง
+        T.n = T.n + 1
+        return
+    while x.key != k and x.next is not None:
+        x = x.next
+    if x.key == k:
+        x.value = v  # มีคีย์นี้แล้ว: แทนค่าเดิม
+    else:
+        x.next = Node(k, v)  # ต่อที่ท้ายลิสต์
+        T.n = T.n + 1`,
+search:`def chained_search(T, k):
+    x = T.table[hash_key(k, T.m)]
+    while x is not None and x.key != k:
+        x = x.next
+    return x`,
+delete:`def chained_delete(T, k):
+    j = hash_key(k, T.m)
+    p = None  # โหนดก่อนหน้า x
+    x = T.table[j]
+    while x is not None and x.key != k:
+        p = x
+        x = x.next
+    if x is None:
+        return  # ไม่พบคีย์ k
+    if p is None:
+        T.table[j] = x.next  # k อยู่ที่หัวลิสต์
+    else:
+        p.next = x.next
+    T.n = T.n - 1`};
+// ช่องเริ่มต้นและช่องถัดไป ต่างกันตามวิธี ส่วนอื่นเหมือนกันทุกวิธี
+const START={linear:`    j = hash_key(k, T.m)`,double:`    j = hash_key(k, T.m)
+    s = h2(k, T.m)`,quad:`    h = hash_key(k, T.m)
+    j = h`};
+const NEXT={linear:`        j = (j + 1) % T.m  # ช่องถัดไป วนกลับไปช่อง 0
+        i = i + 1`,double:`        j = (j + s) % T.m  # เลื่อนไป s ช่อง
+        i = i + 1`,quad:`        i = i + 1
+        j = (h + i * i) % T.m  # ห่างจากช่อง h ไป i * i`};
+const PROBE={
+insert:w=>`def probe_insert(T, k, v):
+${START[w]}
+    i = 0
+    free = -1  # ยังไม่พบช่อง DELETED
+    while i < T.m and T.table[j] is not None:
+        x = T.table[j]
+        if x is DELETED:
+            if free == -1:
+                free = j  # ช่อง DELETED ช่องแรก
+        elif x.key == k:
+            x.value = v  # มีคีย์นี้แล้ว: แทนค่าเดิม
+            return
+${NEXT[w]}
+    if free == -1:
+        if i == T.m:
+            raise OverflowError("hash table overflow")
+        free = j  # ช่อง None ที่ทำให้ลูปหยุด
+    T.table[free] = Entry(k, v)
+    T.n = T.n + 1`,
+search:w=>`def probe_search(T, k):
+${START[w]}
+    i = 0  # จำนวนครั้งที่สืบค้น
+    while i < T.m and T.table[j] is not None:
+        x = T.table[j]
+        if x is not DELETED and x.key == k:
+            return j
+${NEXT[w]}
+    return None`,
+delete:()=>`def probe_delete(T, k):
+    j = probe_search(T, k)
+    if j is not None:
+        T.table[j] = DELETED
+        T.n = T.n - 1`};
+const isDel=x=>typeof x==='string'; // ในลำดับคำสั่ง ตัวเลข = แทรก, 'D44' = ลบ 44
+const keyOf=x=>isDel(x)?+x.slice(1):x;
+function codeOf(q){
+  const c=q.way==='chain',f=o=>c?CHAIN[o]:PROBE[o](q.way),ops=q.op==='build'?['insert',...(q.a.some(isDel)?['delete']:[])]:[q.op];
+  if(!c&&ops.includes('delete'))ops.push('search');
+  return[HASH,...(q.way==='double'?[H2]:[]),...ops.map(f)].join('\n\n');
+}
+/* ช่องที่ i ของลำดับการสืบค้นของคีย์ k */
+const probeAt=(way,k,i,m)=>way==='linear'?(k%m+i)%m:way==='double'?(k%m+i*(1+k%(m-1)))%m:(k%m+i*i)%m;
+/* ค้นหาแบบไม่เก็บขั้น คืน {n: จำนวนโหนดหรือช่องที่ตรวจ, ok: พบหรือไม่} ใช้หาค่าเฉลี่ยในแท็บเทียบ */
+function look(way,tb,k){const m=tb.length;
+  if(way==='chain'){const l=tb[k%m],p=l.findIndex(e=>e.k===k);return{n:p<0?l.length:p+1,ok:p>=0}}
+  for(let i=0;i<m;i++){const x=tb[probeAt(way,k,i,m)];if(!x)return{n:i+1,ok:false};if(x.k===k)return{n:i+1,ok:true}}
+  return{n:m,ok:false}}
+const plainTable=(way,tb)=>tb.map(x=>way==='chain'?x.map(e=>e.k):x?x.del?'D':x.k:null);
+/* ช่วงช่องที่มีคีย์ติดกันยาวที่สุด (วนรอบตาราง) */
+function run(tb){const m=tb.length,on=j=>tb[j%m]&&!tb[j%m].del;let best={at:0,len:0};
+  for(let s=0;s<m;s++){let l=0;while(l<m&&on(s+l))l++;if(l>best.len)best={at:s,len:l}}return best}
+
+/* q = {way: chain | linear | double | quad, op: build | insert | search | delete, m: จำนวนช่อง, a: ลำดับการแทรกและลบ, k: คีย์} */
+function build(q){
+  const{way,op,m}=q,chain=way==='chain',code=codeOf(q).split('\n'),steps=[],log=[];
+  let tb=Array.from({length:m},()=>chain?[]:null),n=0,uid=0,err='',ret=null,cur=null,probes=[],V={},total=0;
+  if(op!=='build'){const b=build({...q,op:'build'});tb=b.tb;n=b.n;uid=b.uid;if(b.err)err='base'}
+  const baseErr=err;err='';
+  const letter=i=>`'${String.fromCharCode(65+i)}'`;
+  const copy=()=>tb.map(x=>chain?x.map(e=>({...e})):x&&{...x});
+  const at={}; // หาเลขบรรทัดจากข้อความของบรรทัด
+  const ln=(fn,t,nth=1)=>{const key=fn+t+nth;if(at[key])return at[key];let i=code.findIndex(l=>l.startsWith(`def ${fn}(`));
+    for(i++;i<code.length&&!code[i].startsWith('def ');i++)if(code[i].trim().startsWith(t)&&!--nth)return at[key]=i+1;throw Error(`ไม่พบบรรทัด ${fn}: ${t}`)};
+  const repr=x=>x===null?'None':x.del?'DELETED':`${chain?'Node':'Entry'}(${x.k}, ${x.v})`;
+  const add=(line,text,x={})=>{const s={line,text,key:false,tb:copy(),n,cur:cur&&{...cur},probes:probes.map(p=>({...p})),rn:log.length,total,vars:{...V},...x};steps.push(s);return s};
+  const alpha=()=>`n/m = ${n}/${m} = ${(n/m).toFixed(2)}`;
+  const NIL='<b>NIL</b>';
+
+  // เรียก hash_key (และ h2) แล้วเก็บบรรทัดที่เรียก
+  function hash(k){
+    const h=k%m,keep=V;cur={...cur,h:null};V={k,m};
+    const alt=[h,(h+3)%m,(h+m-1)%m],r=(k+h)%3,o=[...alt.slice(r),...alt.slice(0,r)];cur={...cur,h};
+    add(ln('hash_key','return'),`คำนวณค่าแฮชของ ${k}: ${k} % ${m} = <b>${h}</b> เพราะ ${k} = ${Math.floor(k/m)} × ${m} + ${h}`,
+      {key:true,calc:1,ask:{q:`คำนวณค่าแฮชของ <b>${k}</b> เมื่อ m = ${m}: ${k} % ${m} ได้เท่าใด`,o:o.map(x=>`ช่อง ${x}`)},pick:o.indexOf(h)});
+    V=keep;return h}
+  function shift(k){const s=1+k%(m-1),keep=V;V={k,m};cur={...cur,s};
+    add(ln('h2','return'),`ระยะเลื่อนของ ${k}: 1 + ${k} % ${m-1} = <b>${s}</b> ถ้าช่องไม่ว่าง จะเลื่อนไปครั้งละ ${s} ช่อง`,{key:true,calc:2});V=keep;return s}
+  const seqText=()=>probes.map(p=>p.j).join(', ');
+  const end=x=>{log.push({kind:cur.kind,k:cur.k,h:cur.h,s:cur.s,path:probes.map(p=>chain?p.key:p.j),...x});total+=probes.length};
+  const three=['พบแล้ว',chain?'ไปโหนดถัดไป':'ตรวจช่องถัดไป','ไม่พบ หยุดได้แล้ว'];
+
+  /* ---------- 8.4 Chaining ---------- */
+  function cInsert(k,v,id){const F='chained_insert';V={k,v};
+    const j=hash(k);V.j=j;cur.j=j;add(ln(F,'j ='),`j = ${j} คีย์ ${k} ต้องอยู่ในลิสต์ของช่อง ${j}`);
+    const L=tb[j];let i=0,x=L[0]||null;V.x=repr(x);add(ln(F,'x = T'),x?`x ชี้โหนดแรกของช่อง ${j} คือ ${x.k}`:`x = None เพราะช่อง ${j} ยังไม่มีลิสต์`,{x:x&&x.id});
+    if(!x){add(ln(F,'if x is None'),`ช่อง ${j} เป็น ${NIL} ลิสต์ว่าง จึงวางโหนดใหม่ได้ทันที`);
+      tb[j]=[{id,k,v}];add(ln(F,'T.table[j]'),`T.table[${j}] ชี้ไปยังโหนดใหม่ <b>${k}</b> ไม่ต้องตรวจโหนดใด`,{key:true,good:id});
+      n++;add(ln(F,'T.n'),`T.n = ${n}`,{good:id});add(ln(F,'return'),'จบการแทรก',{good:id});return end({slot:j})}
+    add(ln(F,'if x is None'),`ช่อง ${j} มีคีย์อื่นอยู่แล้ว เกิด<b>การชนกัน</b> (Collision) จึงต้องตรวจลิสต์ของช่องนี้`,{x:x.id,key:true});
+    const o=['ไปโหนดถัดไป','ต่อโหนดใหม่ที่ท้ายลิสต์','แทนค่าเดิมด้วยค่าใหม่'];
+    for(;;){x=L[i];probes.push({key:x.k,id:x.id});const same=x.k===k,last=i===L.length-1;
+      add(ln(F,'while'),same?`<b>${x.k} = ${k}</b> มีคีย์นี้อยู่แล้ว จึงหยุดเดิน`:last?`${x.k} ≠ ${k} และ x.next เป็น ${NIL} ถึงท้ายลิสต์แล้ว แสดงว่ายังไม่มีคีย์ ${k}`:`${x.k} ≠ ${k} และยังมีโหนดถัดไป จึงเดินต่อ`,
+        {key:true,x:x.id,hot:x.id,cmp:x.k,ask:{q:`แทรก <b>${k}</b>: x ชี้โหนด <b>${x.k}</b> ${last?'ซึ่งเป็นโหนดสุดท้าย':'ซึ่งยังมีโหนดถัดไป'} ต้องทำอะไรต่อ`,o},pick:same?2:last?1:0});
+      if(same||last)break;
+      x=L[++i];V.x=repr(x);add(ln(F,'x = x.next'),`x เลื่อนไปโหนดถัดไป คือ ${x.k}`,{x:x.id})}
+    if(x.k===k){add(ln(F,'if x.key'),`x.key == k เป็น <b>True</b>`,{x:x.id});const old=x.v;x.v=v;V.x=repr(x);
+      add(ln(F,'x.value'),`แทนค่าเดิมของคีย์ ${k} จาก ${old} เป็น <b>${v}</b> จำนวนคีย์ไม่เพิ่ม`,{key:true,x:x.id,good:x.id});return end({slot:j,note:'แทนค่าเดิม'})}
+    add(ln(F,'if x.key'),`x.key == k เป็น <b>False</b> จึงต้องเพิ่มโหนดใหม่`,{x:x.id});
+    L.push({id,k,v});add(ln(F,'x.next'),`ต่อโหนด <b>${k}</b> ที่ท้ายลิสต์ของช่อง ${j} ต่อจาก ${x.k}`,{key:true,x:x.id,good:id});
+    n++;add(ln(F,'T.n',2),`T.n = ${n}`,{x:x.id,good:id});end({slot:j})}
+  // เดินลิสต์จนพบ k หรือถึงท้าย ใช้ในการค้นหาและการลบ
+  function cWalk(F,k,j,mark){const L=tb[j];let i=0;
+    for(;;){const x=L[i]||null;
+      if(!x){add(ln(F,'while'),`x เป็น ${NIL} ถึงท้ายลิสต์ของช่อง ${j} แล้ว แสดงว่า <b>${k}</b> ไม่อยู่ในตาราง`,{key:true,ask:{q:`หาคีย์ <b>${k}</b>: x เป็น NIL ต้องทำอะไรต่อ`,o:three},pick:2});return-1}
+      probes.push({key:x.k,id:x.id});const p=mark&&i?L[i-1].id:null;
+      add(ln(F,'while'),x.k===k?`<b>${x.k} = ${k}</b> พบคีย์แล้ว จึงหยุดเดิน`:`${x.k} ≠ ${k} จึงเดินต่อ`,{key:true,x:x.id,p,hot:x.id,cmp:x.k,ask:{q:`หาคีย์ <b>${k}</b>: x ชี้โหนด <b>${x.k}</b> ต้องทำอะไรต่อ`,o:three},pick:x.k===k?0:1});
+      if(x.k===k)return i;
+      if(mark){V.p=repr(x);add(ln(F,'p = x'),`p = ${x.k} เก็บโหนดก่อนหน้าไว้ก่อนเลื่อน x`,{x:x.id,p:x.id})}
+      const y=L[++i]||null;V.x=repr(y);add(ln(F,'x = x.next'),y?`x เลื่อนไปโหนดถัดไป คือ ${y.k}`:'x = None เพราะไม่มีโหนดถัดไป',{x:y&&y.id,p:mark?x.id:null})}}
+  function cSearch(k){const F='chained_search';V={k};const j=hash(k),x=tb[j][0]||null;cur.j=j;V.x=repr(x);
+    add(ln(F,'x = T'),x?`x ชี้โหนดแรกของช่อง ${j} คือ ${x.k} คีย์ในช่องอื่นไม่ต้องตรวจ`:`x = None เพราะช่อง ${j} ไม่มีลิสต์`,{x:x&&x.id});
+    const i=cWalk(F,k,j);ret=i<0?null:k;
+    add(ln(F,'return'),i<0?'คืนค่า None (NIL)':`คืนโหนดของคีย์ ${k} ซึ่งมีค่า ${tb[j][i].v}`,{good:i<0?null:tb[j][i].id});end({slot:i<0?null:j,note:i<0?'ไม่พบ':'พบ'})}
+  function cDelete(k){const F='chained_delete';V={k};const j=hash(k);V.j=j;cur.j=j;add(ln(F,'j ='),`j = ${j} คีย์ ${k} ถ้ามี ต้องอยู่ในลิสต์ของช่อง ${j}`);
+    V.p='None';add(ln(F,'p = None'),'p = None ยังไม่มีโหนดก่อนหน้า');
+    const L=tb[j];V.x=repr(L[0]||null);add(ln(F,'x = T'),L[0]?`x ชี้โหนดแรกของช่อง ${j} คือ ${L[0].k}`:`x = None เพราะช่อง ${j} ไม่มีลิสต์`,{x:L[0]?.id});
+    const i=cWalk(F,k,j,true);
+    if(i<0){add(ln(F,'if x is None'),'x is None เป็น <b>True</b>');add(ln(F,'return'),`ไม่มีคีย์ ${k} ให้ลบ ตารางจึงไม่เปลี่ยน`,{key:true});return end({slot:null,note:'ไม่พบ'})}
+    const x=L[i],p=L[i-1],y=L[i+1],mk={x:x.id,p:p&&p.id,bad:x.id};
+    add(ln(F,'if x is None'),'x is None เป็น <b>False</b> จึงลบได้',mk);
+    add(ln(F,'if p is None'),p?`p คือ ${p.k} โหนดที่ต้องลบจึงไม่ใช่หัวลิสต์`:`p เป็น None แสดงว่า ${k} อยู่ที่หัวลิสต์`,
+      {key:true,...mk,ask:{q:`จะลบ <b>${k}</b> ออกจากลิสต์ของช่อง ${j} ต้องเปลี่ยนตัวชี้ใด`,o:[`T.table[${j}]`,'next ของโหนดก่อนหน้า','next ของโหนดที่ลบ']},pick:p?1:0});
+    L.splice(i,1);const to=y?`ไปยัง ${y.k}`:'เป็น NIL';
+    add(p?ln(F,'p.next'):ln(F,'T.table[j]'),p?`ให้ next ของ ${p.k} ชี้${to} โหนด <b>${k}</b> จึงหลุดออกจากลิสต์`:`ให้ T.table[${j}] ชี้${to} โหนด <b>${k}</b> จึงหลุดออกจากลิสต์`,{key:true,p:p&&p.id});
+    n--;add(ln(F,'T.n'),`T.n = ${n}`,{p:p&&p.id});end({slot:j,note:'ลบแล้ว'})}
+
+  /* ---------- 8.5 Open Addressing ---------- */
+  const formula=(i,j)=>way==='linear'?`(${cur.h} + ${i}) % ${m} = ${j}`:way==='double'?`(${cur.h} + ${i} × ${cur.s}) % ${m} = ${j}`:`(${cur.h} + ${i}²) % ${m} = ${j}`;
+  function start(F,k){let j=hash(k);
+    if(way==='quad'){V.h=j;add(ln(F,'h ='),`h = ${j} คือค่าแฮชของ ${k}`);V.j=j;cur.j=j;add(ln(F,'j = h'),`j = ${j} เริ่มสืบค้นที่ช่อง ${j}`)}
+    else{V.j=j;cur.j=j;add(ln(F,'j ='),`j = ${j} เริ่มสืบค้นที่ช่อง ${j}`)}
+    if(way==='double'){V.s=shift(k);add(ln(F,'s ='),`s = ${V.s}`)}
+    V.i=0;add(ln(F,'i = 0'),'i = 0 ยังไม่ได้สืบค้น');return j}
+  function next(F,k){const i=V.i+1,j=probeAt(way,k,i,m),old=V.j;
+    const t=way==='linear'?`ไปช่องถัดไป j = (${old} + 1) % ${m} = <b>${j}</b>${j?'':' วนกลับไปต้นตาราง'}`:way==='double'?`เลื่อนไป s = ${cur.s} ช่อง j = (${old} + ${cur.s}) % ${m} = <b>${j}</b>`:`j = (${cur.h} + ${i} × ${i}) % ${m} = <b>${j}</b> ห่างจากช่อง ${cur.h} ไป ${i*i} ช่อง`;
+    const mj=()=>{V.j=j;cur.j=j;add(ln(F,'j = (' ),t,{key:true,jump:1})},mi=()=>{V.i=i;add(ln(F,'i = i + 1'),`i = ${i} สืบค้นไปแล้ว ${i} ครั้ง`)};
+    if(way==='quad'){mi();mj()}else{mj();mi()}return j}
+  const loop=(F)=>ln(F,'while');
+  function pInsert(k,v,id){const F='probe_insert';V={k,v};let j=start(F,k);V.free=-1;add(ln(F,'free = -1'),'free = -1 ยังไม่พบช่อง DELETED');
+    const o=[`วาง ${k} ที่ช่องนี้`,'ตรวจช่องถัดไป'];
+    for(;;){
+      if(V.i===m){add(loop(F),`i = m = ${m} สืบค้นครบ ${m} ครั้งแล้ว จึงออกจาก while`,{key:true});break}
+      const x=tb[j];probes.push({i:V.i,j,f:formula(V.i,j),r:null});const p=probes[probes.length-1],no=`สืบค้นครั้งที่ ${V.i+1}: ช่อง ${j}`;
+      if(!x){p.r='NIL';const fr=V.free;add(loop(F),`${no} เป็น ${NIL} จึงสรุปได้ว่า ${k} ยังไม่อยู่ในตาราง`,{key:true,hit:j,
+        ask:fr<0?{q:`แทรก <b>${k}</b>: ช่อง ${j} เป็น <b>NIL</b> ต้องทำอะไรต่อ`,o}:{q:`แทรก <b>${k}</b>: ช่อง ${j} เป็น <b>NIL</b> และจำ free = ${fr} ไว้ ต้องวาง ${k} ที่ช่องใด`,o:[`ช่อง ${j}`,`ช่อง ${fr}`]},pick:fr<0?0:1});break}
+      add(loop(F),`${no} ไม่เป็น NIL จึงต้องตรวจสมาชิกในช่องนี้`,{hit:j});
+      V.x=repr(x);add(ln(F,'x ='),`x = สมาชิกในช่อง ${j} คือ ${x.del?'DELETED':x.k}`,{hit:j});
+      if(x.del){p.r='DELETED';add(ln(F,'if x is DELETED'),`${no} เป็น <b>DELETED</b> ยังวาง ${k} ทันทีไม่ได้ เพราะ ${k} อาจอยู่ในช่องถัดไป`,{key:true,hit:j,
+          ask:{q:`แทรก <b>${k}</b>: ช่อง ${j} เป็น <b>DELETED</b> ต้องทำอะไรต่อ`,o:[`วาง ${k} ที่ช่องนี้ทันที`,'ตรวจช่องถัดไปก่อน']},pick:1});
+        const t=V.free<0;add(ln(F,'if free == -1'),t?'free == -1 เป็น <b>True</b> ช่องนี้คือ DELETED ช่องแรก':`free == -1 เป็น <b>False</b> จำช่อง ${V.free} ไว้แล้ว`,{hit:j});
+        if(t){V.free=j;add(ln(F,'free = j'),`free = <b>${j}</b> จำช่องนี้ไว้ใช้วาง ${k}`,{key:true,hit:j})}}
+      else{add(ln(F,'if x is DELETED'),'ช่องนี้ไม่ใช่ DELETED',{hit:j});const same=x.k===k;p.r=x.k;
+        add(ln(F,'elif'),same?`${no} มี <b>${k}</b> อยู่แล้ว`:`${no} มี <b>${x.k}</b> ซึ่งไม่ใช่ ${k} ${V.i?'จึงต้องตรวจต่อ':'เกิด<b>การชนกัน</b> (Collision) จึงต้องตรวจช่องอื่นต่อ'}`,{key:true,hit:j,cmp:x.k,
+          ask:{q:`แทรก <b>${k}</b>: ช่อง ${j} มี <b>${x.k}</b> ต้องทำอะไรต่อ`,o:['แทนค่าเดิมด้วยค่าใหม่','ตรวจช่องถัดไป']},pick:same?0:1});
+        if(same){const old=x.v;x.v=v;V.x=repr(x);add(ln(F,'x.value'),`แทนค่าเดิมของคีย์ ${k} จาก ${old} เป็น <b>${v}</b> จำนวนคีย์ไม่เพิ่ม`,{key:true,good:x.id});add(ln(F,'return'),'จบการแทรก',{good:x.id});return end({slot:j,note:'แทนค่าเดิม'})}}
+      j=next(F,k)}
+    if(V.free<0){add(ln(F,'if free == -1',2),'free == -1 เป็น <b>True</b> ไม่พบช่อง DELETED ระหว่างทาง');
+      const full=V.i===m;add(ln(F,'if i == T.m'),full?'i == T.m เป็น <b>True</b> ไม่มีช่องที่ใช้ได้ในลำดับการสืบค้น':'i == T.m เป็น <b>False</b> ลูปหยุดเพราะพบช่อง NIL');
+      if(full){const e=tb.filter(x=>!x).length;err='hash table overflow';
+        add(ln(F,'raise'),`แทรก <b>${k}</b> ไม่ได้ `+(e?`ทั้งที่ตารางยังว่างอีก ${e} ช่อง เพราะลำดับการสืบค้นวนอยู่แค่ช่อง ${[...new Set(probes.map(p=>p.j))].sort((a,b)=>a-b).join(', ')}`:`เพราะตารางเต็มทั้ง ${m} ช่อง (hash table overflow)`),{key:true,fail:1});return end({slot:null,note:'overflow'})}
+      V.free=j;add(ln(F,'free = j',2),`free = ${j} ใช้ช่อง NIL ที่ทำให้ลูปหยุด`)}
+    else add(ln(F,'if free == -1',2),`free == -1 เป็น <b>False</b> เพราะจำช่อง ${V.free} ไว้แล้ว`);
+    const re=!!tb[V.free];tb[V.free]={id,k,v};cur.j=V.free;
+    add(ln(F,'T.table[free]'),`วาง <b>${k}</b> ที่ช่อง ${V.free}${re?' นำช่อง DELETED กลับมาใช้ใหม่':''} สืบค้น ${probes.length} ครั้ง: ช่อง ${seqText()}`,{key:true,good:id});
+    n++;add(ln(F,'T.n'),`T.n = ${n}`,{good:id});end({slot:V.free})}
+  function pSearch(k){const F='probe_search';V={k};let j=start(F,k);
+    for(;;){
+      if(V.i===m){add(loop(F),`i = m = ${m} สืบค้นครบ ${m} ครั้งแล้วยังไม่พบ <b>${k}</b> จึงหยุด`,{key:true});break}
+      const x=tb[j];probes.push({i:V.i,j,f:formula(V.i,j),r:null});const p=probes[probes.length-1],no=`สืบค้นครั้งที่ ${V.i+1}: ช่อง ${j}`;
+      const ask=t=>({q:`หาคีย์ <b>${k}</b>: ช่อง ${j} ${t} ต้องทำอะไรต่อ`,o:three});
+      if(!x){p.r='NIL';add(loop(F),`${no} เป็น ${NIL} ถ้า ${k} อยู่ในตาราง ต้องพบก่อนถึงช่องนี้ จึงหยุดได้`,{key:true,hit:j,ask:ask('เป็น <b>NIL</b>'),pick:2});break}
+      add(loop(F),`${no} ไม่เป็น NIL จึงต้องตรวจสมาชิกในช่องนี้`,{hit:j});
+      V.x=repr(x);add(ln(F,'x ='),`x = สมาชิกในช่อง ${j} คือ ${x.del?'DELETED':x.k}`,{hit:j});const same=x.k===k;p.r=x.del?'DELETED':x.k;
+      add(ln(F,'if x is not'),x.del?`${no} เป็น <b>DELETED</b> เคยมีคีย์อยู่ จึงข้ามไปตรวจช่องถัดไป`:same?`${no} มี <b>${k}</b> พบแล้ว`:`${no} มี <b>${x.k}</b> ซึ่งไม่ใช่ ${k} จึงตรวจต่อ`,
+        {key:true,hit:j,cmp:x.del?null:x.k,good:same?x.id:null,ask:ask(x.del?'เป็น <b>DELETED</b>':`มี <b>${x.k}</b>`),pick:same?0:1});
+      if(same){ret=j;add(ln(F,'return j'),`คืนค่า <b>${j}</b> สืบค้น ${probes.length} ครั้ง`,{good:x.id});return j}
+      j=next(F,k)}
+    ret=null;add(ln(F,'return None'),`คืนค่า None (NIL) ไม่มีคีย์ ${k} ในตาราง`);return null}
+  function pDelete(k){const F='probe_delete',j=pSearch(k);V={k,j:j===null?'None':j};const x=j===null?null:tb[j];
+    add(ln(F,'j ='),j===null?`probe_search คืนค่า None`:`probe_search พบ ${k} ที่ช่อง ${j}`,{bad:x&&x.id});
+    if(j===null){add(ln(F,'if j'),`j is not None เป็น <b>False</b> ไม่มีคีย์ ${k} ให้ลบ ตารางจึงไม่เปลี่ยน`,{key:true});return end({slot:null,note:'ไม่พบ'})}
+    add(ln(F,'if j'),'j is not None เป็น <b>True</b> จึงลบได้',{key:true,bad:x.id,ask:{q:`ลบ <b>${k}</b> ที่ช่อง ${j} ต้องเปลี่ยนช่องนี้เป็นอะไร`,o:['NIL','DELETED']},pick:1});
+    const lost=[];tb[j]=null;for(const e of tb)if(e&&!e.del&&!look(way,tb,e.k).ok)lost.push(e.k);
+    tb[j]={del:true,id:x.id};
+    add(ln(F,'T.table[j]'),`ทำเครื่องหมาย <b>DELETED</b> ที่ช่อง ${j} `+(lost.length?`ถ้าใส่ NIL แทน จะค้นหา ${lost.join(', ')} ไม่พบ ทั้งที่ยังอยู่ในตาราง`:'เพื่อไม่ให้การค้นหาคีย์อื่นหยุดก่อนเวลา'),{key:true,hit:j,lost});
+    n--;add(ln(F,'T.n'),`T.n = ${n}`,{hit:j});end({slot:j,note:'ลบแล้ว'})}
+  const doOp=(kind,k,v,id)=>{cur={kind,k,id:kind==='insert'?id:null,h:null,j:null};probes=[];
+    kind==='insert'?(chain?cInsert:pInsert)(k,v,id):kind==='delete'?(chain?cDelete:pDelete)(k):chain?cSearch(k):(pSearch(k),end({slot:ret,note:ret===null?'ไม่พบ':'พบ'}))};
+
+  const unit=chain?'ตรวจโหนด':'สืบค้น',what={chain:'คีย์ที่ได้ค่าแฮชเดียวกันเก็บในลิงก์ลิสต์ของช่องนั้น',linear:'ถ้าช่องมีคีย์อื่น ให้ตรวจช่องถัดไปทีละช่อง',double:'ถ้าช่องมีคีย์อื่น ให้เลื่อนไปครั้งละ s ช่อง โดย s ขึ้นกับคีย์',quad:'การสืบค้นครั้งถัดไปห่างจากช่องแรก 1, 4, 9, ... ช่อง'}[way];
+  const v0=letter(uid);
+  if(op==='build')add(0,`เริ่มจากตารางว่าง m = ${m} ช่อง ${what} (ตัวอักษรเล็กคือค่า value ที่เก็บคู่กับคีย์)`,{key:true});
+  else add(0,({insert:`แทรกคีย์ <b>${q.k}</b> ค่า ${v0} `,search:`ค้นหาคีย์ <b>${q.k}</b> `,delete:`ลบคีย์ <b>${q.k}</b> `})[op]+`ในตารางที่มี ${n} คีย์ α = ${alpha()}`+(baseErr?' (ตารางเต็มก่อนแทรกครบทุกคีย์)':''),{key:true});
+  if(op==='build'){for(const x of q.a){const id=uid++;isDel(x)?doOp('delete',keyOf(x)):doOp('insert',x,letter(id),id);if(err)break}}
+  else{const id=uid++;doOp(op,q.k,v0,id)}
+
+  const last=cur,lp=probes,extra={};cur=null;V={};probes=[];
+  let t;
+  if(err)t=op==='build'?`หยุดที่คีย์ <b>${last.k}</b> เพราะไม่มีช่องที่ใช้ได้ ลองเพิ่ม m หรือลดจำนวนคีย์`:`แทรก <b>${last.k}</b> ไม่ได้ ตารางไม่เปลี่ยน`;
+  else if(op==='build'){t=`ทำครบทุกคีย์แล้ว α = ${alpha()} ${unit}รวม ${total} ${chain?'โหนด':'ครั้ง'} `;
+    if(chain){const L=tb.map(l=>l.length),b=Math.max(0,...L);t+=b>1?`ลิสต์ยาวที่สุดอยู่ที่ช่อง ${L.indexOf(b)} มี ${b} โหนด`:'ไม่มีการชนกัน'}
+    else{const r=run(tb);if(r.len>1&&r.len<m){extra.run=r;t+=`ช่องที่มีคีย์ติดกันยาวที่สุดคือช่อง ${r.at} ถึง ${(r.at+r.len-1)%m} ยาว ${r.len} ช่อง`+(way==='linear'&&r.len>3?' เรียกว่า<b>การจัดกลุ่มปฐมภูมิ</b> (Primary Clustering)':'')}}
+    t+=' ดูแท็บ "เทียบ 4 วิธี"'}
+  else{const g=log[log.length-1],c=`${unit} ${g.path.length} ${chain?'โหนด':'ครั้ง'}`;probes=lp;
+
+    t=op==='insert'?(g.note?`คีย์ <b>${q.k}</b> มีอยู่แล้ว จึงแทนค่าเดิม `:`แทรก <b>${q.k}</b> ที่ช่อง ${g.slot} แล้ว `)+`${c} α = ${alpha()}`
+     :op==='delete'?(g.slot===null?`ไม่พบ <b>${q.k}</b> จึงไม่มีการลบ `:`ลบ <b>${q.k}</b> ออกจากช่อง ${g.slot} แล้ว `)+`${c} α = ${alpha()}`
+     :(g.slot===null?`ไม่พบ <b>${q.k}</b> `:`พบ <b>${q.k}</b> ที่ช่อง ${g.slot} `)+c}
+  const g=log[log.length-1];
+  const fin=op!=='build'&&!err&&op!=='delete'&&g.slot!==null?(chain?tb[g.slot].find(e=>e.k===q.k):tb[g.slot]).id:null;
+  add(0,t,{key:true,done:1,good:fin,...extra});
+  const changed=op!=='build'&&op!=='search'&&!err&&g.slot!==null;
+  return{q,steps,log,tb,n,uid,err,total,code,changed,res:err?err:op==='search'?ret:plainTable(way,tb)}
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const DEF=[18,41,22,44,59,32,31,73],KS={insert:70,search:32,delete:44},MS=[5,7,11,13],MAX=16; // ตารางที่ 8.2 ของตำรา
+let save={};try{save=JSON.parse(localStorage.getItem('hashtable-v1'))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.nums)save={...save,...hot};
+const num=x=>Number.isInteger(x)&&x>=0&&x<=999,okList=a=>Array.isArray(a)&&a.length<=MAX&&a.every(x=>num(x)||typeof x==='string'&&/^D\d{1,3}$/.test(x));
+let nums=okList(save.nums)?save.nums.slice():DEF.slice(),way=Object.hasOwn(NAME,save.way)?save.way:'chain',op=['build','insert','search','delete'].includes(save.op)?save.op:'build',
+  M=MS.includes(save.M)?save.M:13,ks={...KS};for(const o in KS)if(num(save.ks?.[o]))ks[o]=save.ks[o];
+let T,all,cur=0,timer=0,playing=false,tab='log',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({nums,way,op,M,ks,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem('hashtable-v1',JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+const query=()=>({way,op,m:M,a:nums,...(op==='build'?{}:{k:ks[op]})});
+
+/* ---------- โค้ด Python ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const paint=s=>s.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|elif|else|return|raise|while|and|is|not|None)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^(hash_key|h2|chained_\w+|probe_\w+|Node|Entry|OverflowError)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>$('code').innerHTML=T.code.map((l,i)=>`<div><i>${i+1}</i><span style="--n:${l.search(/\S|$/)+4}">${paint(l)||' '}</span></div>`).join('');
+
+/* ---------- วาดแผนผัง ---------- */
+// svg#live = การคำนวณค่าแฮช (และตารางของ Open Addressing) ตรึงไว้บนสุด
+// svg#svg = Chaining: ตารางและลิงก์ลิสต์ตามรูปที่ 8.2, Open Addressing: รายการสืบค้นทีละครั้ง
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['back','lines','cells','top']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+for(const l of['lback','live','ltop']){layers[l]=document.createElementNS(NS,'g');live.append(layers[l])}
+const CH=42,NW=66,PW=32,GAP=46,ROW=62,TOP=14,LINE=34;let P=70,W=640,AX=0,LH=60,AY=0;
+const chain=()=>T.q.way==='chain';
+const X=j=>AX+j*P,CX=j=>X(j)+P/2;             // ช่องของ Open Addressing
+const TX=()=>AX+128,NX=i=>TX()+76+GAP+i*(NW+PW+GAP),RY=j=>TOP+16+j*ROW; // ตารางและโหนดของ Chaining
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const s=T.steps[cur],want=new Map(),wait=waiting(),c=s.cur,ch=chain(),m=T.q.m;
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const cell=(layer,key,x,y,val,cls,w,sub)=>want.set(key,{layer,tag:'cell',pos:[x,y],val,cls,w,sub});
+  // แถวคำนวณ
+  const hid=wait&&s.calc===1,h=c&&c.h!=null;
+  if(c){put('live','f1','text',{class:'fx',x:AX+P0()+18,y:37},h?`${c.k} % ${m} = ${hid?'?':c.h}`:'');
+    if(c.s!=null)put('live','f2','text',{class:'fx s',x:AX+P0()+262,y:37},`s = 1 + ${c.k} % ${m-1} = ${c.s}`)}
+  put('live','al','text',{class:'al',x:W-14-AX/2,y:37},`n = ${s.n}   α = ${s.n}/${m} = ${(s.n/m).toFixed(2)}`);
+  // คีย์ k: อยู่ที่แถวคำนวณ แล้วย้ายไปช่องที่กำลังตรวจ เมื่อวางแล้วกลายเป็นสมาชิกของตาราง
+  const placed=c&&c.id!=null&&s.tb.some(x=>ch?x.some(e=>e.id===c.id):x&&x.id===c.id&&!x.del),kid=c&&(c.id!=null?'e'+c.id:'k');
+  // เส้นเปรียบเทียบ: จาก k ไปยังคีย์ที่กำลังเทียบ พร้อมป้ายเงื่อนไข
+  if(s.cmp!=null&&c){const t=`${c.k} = ${s.cmp} ?`,w=t.length*11.5+18;let x,y;
+    if(ch){const i=s.tb[c.j].findIndex(e=>e.id===s.hot),a=AX+8+NW/2,b=NX(i)+NW/2,q=RY(c.j)+CH;x=AX+P0()+262+w/2;y=29;
+      put('lines','q'+cur,'path',{class:'cmp draw',pathLength:1,d:`M${a} ${q+1}V${q+8}H${b}V${q+1}`})}
+    else{x=CX(c.j)+P/2+w/2+4;y=77;if(x+w/2>W-4)x=CX(c.j)-P/2-w/2-4;put('ltop','q'+cur,'path',{class:'cmp draw',pathLength:1,d:`M${CX(c.j)} ${57+CH}V${AY-1}`})}
+    put('ltop','qr'+cur,'rect',{class:'qb',x:x-w/2,y:y-16,width:w,height:32,rx:11});put('ltop','qt'+cur,'text',{class:'qt',x,y:y+7},t)}
+  if(ch){
+    if(c&&!placed)c.j==null?cell('live',kid+'L',AX+8,8,c.k,'R',NW):cell('cells',kid,AX+8,RY(c.j),c.k,'R',NW);
+    for(let j=0;j<m;j++){const y=RY(j),L=s.tb[j],on=c&&c.j===j;
+      put('back','i'+j,'text',{class:'idx',x:TX()-16,y:y+27},j);
+      put('back','t'+j,'rect',{class:on?'tb on':'tb',x:TX(),y:y-(ROW-CH)/2,width:66,height:ROW});
+      if(!L.length)put('back','n'+j,'text',{class:'nil',x:TX()+33,y:y+27},'NIL');
+      L.forEach((e,i)=>{const x=NX(i),cls=s.good===e.id?'G':s.bad===e.id?'R':s.hot===e.id?'C':'N';
+        cell('cells','e'+e.id,x,y,e.k,cls,NW,e.v);
+        put('back','b'+e.id,'rect',{class:'tb',x:x+NW-4,y,width:PW,height:CH});
+        const x0=i?NX(i-1)+NW+PW/2-2:TX()+33;
+        put('lines',`a${j}.${i}`,'path',{class:on?'arw on':'arw','marker-end':`url(#${on?'mk':'mt'})`,d:`M${x0} ${y+CH/2}L${x-7} ${y+CH/2}`});
+        put('lines',`d${j}.${i}`,'circle',{class:'dot',cx:x0,cy:y+CH/2,r:4});
+        if(i===L.length-1)put('lines','z'+j,'path',{class:'arw',d:`M${x+NW-4} ${y+CH}L${x+NW+PW-4} ${y}`});
+        const nm=[s.p===e.id&&'p',s.x===e.id&&'x'].filter(Boolean).join(', ');
+        if(nm)put('top','p'+e.id,'text',{class:'ptr',x:x+NW/2,y:y-5},nm)})}
+  }else{
+    const hit=s.hit??-1;
+    if(c&&!placed)cell('ltop',kid,...(c.j==null?[AX+8,8]:[X(c.j)+4,56]),c.k,'R',P0());
+    for(let j=0;j<m;j++){const e=s.tb[j],del=e&&e.del,on=c&&c.j===j;
+      put('lback','t'+j,'rect',{class:'slot',x:X(j)+4,y:AY,width:P-8,height:CH,rx:6});
+      if(!e)put('lback','n'+j,'text',{class:'nil',x:CX(j),y:AY+27},'NIL');
+      if(del)cell('live','D'+j,X(j)+4,AY,'D','D'+(hit===j?' hit':''),P-8);
+      else if(e)cell(s.good===e.id?'ltop':'live','e'+e.id,X(j)+4,AY,e.k,s.good===e.id?'G':s.bad===e.id?'R':hit===j?'C':'N',P-8,e.v);
+      if(on)put('lback','fr','rect',{class:'frame act',x:X(j),y:AY-5,width:P,height:CH+10,rx:9});
+      put('live','i'+j,'text',{class:'idx'+(c&&c.h===j&&!hid?' home':''),x:CX(j),y:AY+63},j)}
+    const fr=s.vars.free;if(fr>=0&&!placed){const o=c.j!==fr?0:fr===m-1?-P:P;put('live','free','text',{class:'fr',x:CX(fr)+o,y:AY-(o?32:12)},`free = ${fr}`)};
+    // เส้นการสืบค้นใต้ตาราง
+    const y0=AY+72,ps=s.probes.map(p=>p.j);if(s.jump)ps.push(c.j);
+    for(let i=1;i<ps.length;i++){const a=CX(ps[i-1]),b=CX(ps[i]),d=Math.abs(ps[i]-ps[i-1]),dep=d?18+d*52/m:0,l=i===ps.length-1;
+      if(d)put('live','w'+i,'path',{class:'hop'+(l?' new':''),'marker-end':`url(#${l?'mh':'ml'})`,d:`M${a+(b>a?5:-5)} ${y0}C${a} ${y0+dep*1.3} ${b} ${y0+dep*1.3} ${b+(b>a?-7:7)} ${y0+4}`})}
+    if(s.run){const{at,len}=s.run,seg=at+len<=m?[[at,len]]:[[at,m-at],[0,at+len-m]];
+      seg.forEach(([a,l],i)=>put('live','run'+i,'path',{class:'runl',d:`M${X(a)+6} ${y0}v12H${X(a+l)-6}v-12`}));
+      put('live','runt','text',{class:'fr',x:X(seg[0][0])+seg[0][1]*P/2,y:y0+36},`ติดกัน ${len} ช่อง`)}
+    // รายการสืบค้นทีละครั้ง พร้อมสูตรของตำรา
+    s.probes.forEach((p,i)=>{const y=TOP+i*LINE+20,l=i===s.probes.length-1,r=l&&wait?null:p.r,k=c?c.k:T.q.k;
+      if(l&&c)put('back','hl','rect',{class:'row',x:AX,y:y-24,width:X(m)-AX,height:LINE,rx:6});
+      put('cells','l'+i,'text',{class:'ln',x:AX+12,y},`สืบค้นครั้งที่ ${i+1}`);
+      put('cells','m'+i,'text',{class:'ln mono',x:AX+190,y},p.f);
+      if(r!=null)put('cells','r'+i,'text',{class:'ln '+(r===k?'ok':r==='NIL'||r==='DELETED'?'st':''),x:AX+190+COL,y},r==='NIL'||r==='DELETED'?r:r===k?`มี ${r} พบแล้ว`:`มี ${r} ไม่ใช่ ${k}`)});
+  }
+  // คำอธิบายสี
+  $('lg').innerHTML=[['R','คีย์ k'],['C',ch?'โหนดที่กำลังเทียบ':'ช่องที่กำลังตรวจ'],['G',T.q.op==='build'||T.q.op==='insert'?'วางแล้วในขั้นนี้':'พบแล้ว'],...(ch?[]:[['D','DELETED'],['Y','ช่อง j']])]
+    .map(([c,t])=>`<span><svg width="16" height="16"><rect class="sw ${c}" x="2" y="2" width="12" height="12" rx="3"/></svg>${t}</span>`).join('');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  for(const[k,e]of els)if(!want.has(k)||want.get(k).layer!==e._l&&want.get(k).tag!=='cell'){els.delete(k);e.remove()}
+  for(const[k,w]of want){let e=els.get(k);const fresh=!e;
+    if(w.tag==='cell'){
+      if(fresh){e=mk('g',{});e.append(mk('rect',{rx:6}),mk('text',{}),mk('text',{class:'sub'}))}
+      const[r,t,u]=e.children,old=e._pos;
+      set(e,{class:'cell '+w.cls});set(r,{width:w.w,height:CH});set(t,{x:w.w/2-(w.sub?3:0),y:CH/2+1,style:`font-size:${Math.min(24,(w.w-8)/1.95)}px`},w.val);
+      set(u,{x:w.w-8,y:11},w.sub?w.sub.slice(1,-1):'');
+      e.style.transform=tr(w.pos);e._pos=w.pos;
+      if(!fresh&&dir&&dur&&old&&(old[0]!==w.pos[0]||old[1]!==w.pos[1]))e.animate([{transform:tr(old)},{transform:tr(w.pos)}],{duration:dur*1.2,easing:'ease-in-out'});
+    }else{if(fresh)e=mk(w.tag,{});set(e,w.a,w.text)}
+    if(fresh||e._l!==w.layer){els.set(k,e);e._l=w.layer;layers[w.layer].append(e)}}
+  // เลื่อนจอให้เห็นจุดที่กำลังทำงาน
+  if(!fit){const st=$('stage'),b={behavior:dir&&dur?'smooth':'auto'};let y=0,x=0;
+    if(ch){if(c&&c.j!=null){y=(LH+RY(c.j)+CH/2)*Z-(st.clientHeight+LH*Z)/2;const f=s.good??s.x,i=s.tb[c.j].findIndex(e=>e.id===f);if(i>=0)x=(NX(i)+NW+PW+30)*Z-st.clientWidth}else if(s.good!=null&&s.done){const j=s.tb.findIndex(l=>l.some(e=>e.id===s.good));y=(LH+RY(j)+CH/2)*Z-(st.clientHeight+LH*Z)/2}}
+    else{y=(LH+TOP+s.probes.length*LINE+10)*Z-st.clientHeight;if(c&&c.j!=null)x=CX(c.j)*Z-st.clientWidth/2}
+    st.scrollTo({top:Math.max(0,y),left:Math.max(0,x),...b})}
+}
+const P0=()=>chain()?NW:P-8;let COL=330;
+function size(){
+  const st=$('stage'),w=st.clientWidth,zv=$('zoom').value,m=T.q.m,ch=chain();fit=zv==='fit';const base=fit?.68:+zv;
+  const long=Math.max(1,...T.steps.map(s=>ch?Math.max(...s.tb.map(l=>l.length)):s.probes.length));
+  let need;AX=0;
+  if(ch){LH=58;need=NX(long)-GAP+20}
+  else{AY=116;LH=AY+150;P=Math.min(88,Math.max(60,Math.floor((w/base-24)/m)));COL=T.q.way==='double'?330:260;need=Math.max(m*P+4,720)}
+  const H=ch?TOP+16+m*ROW:TOP+Math.max(3,long)*LINE+12;
+  Z=fit?Math.min(1,w/need,st.clientHeight/(H+LH+4)):base;W=Math.max(need,w/Z-2);
+  AX=ch?Math.min(120,(W-need)/2):(W-Math.max(m*P,0))/2;
+  if(!ch&&m*P<720)AX=Math.max(4,(W-Math.max(m*P,680))/2);
+  for(const[e,h]of [[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  st.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keys;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null); // aim = ตำแหน่งที่โค้ดกำลังเลื่อนไป ใช้เมื่อกด Next เร็ว
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  draw(dir,calm.matches?0:Math.min(480,step()*.6));
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${['L','R','navy'][i]})">${o}</button>`).join('')
+    :s.done&&T.changed&&nums.length<MAX?'<button type="button" class="plain" data-go="1">ใช้ตารางนี้ต่อ</button>':'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+  info();
+}
+const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'-';
+function info(){
+  const s=T.steps[cur],c=s.cur,ch=chain(),m=T.q.m;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane');let end=false;
+  if(tab==='vars')p.innerHTML='<dl>'+Object.entries(s.vars).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+`<dt>T.m</dt><dd>${m}</dd><dt>T.n</dt><dd>${s.n}</dd><dt>α = n/m</dt><dd>${(s.n/m).toFixed(2)}</dd></dl>`;
+  else if(tab==='log'){end=true;
+    // รูปแบบเดียวกับตารางที่ 8.2 ของตำรา
+    p.innerHTML=`<table class="log"><thead><tr><th>คีย์ k</th><th>k % ${m}</th>${T.q.way==='double'?'<th>s</th>':''}<th>${ch?'โหนดที่ตรวจ':'ช่องที่สืบค้น'}</th><th>${ch?'ช่อง':'ช่องที่เก็บ'}</th></tr></thead><tbody>`
+      +T.log.slice(0,s.rn).map(g=>`<tr><th>${{insert:'',search:'ค้นหา ',delete:'ลบ '}[g.kind]}${g.k}</th><td>${g.h}</td>${T.q.way==='double'?`<td>${g.s}</td>`:''}<td>${g.path.join(', ')||'-'}</td><td>${g.slot??'-'}${g.note?` <small>${g.note}</small>`:''}</td></tr>`).join('')+'</tbody></table>'
+      +(s.rn?`<p>รวม ${s.total} ${ch?'โหนด':'ครั้ง'}</p>`:'<p>เมื่อจบแต่ละคีย์ จะบันทึกไว้ที่นี่</p>')}
+  else{
+    p.innerHTML=`<table><thead><tr><th>คีย์ชุดนี้ m = ${m}</th><th>ตอนสร้าง</th><th>ค้นหาที่พบ</th><th>ค้นหาที่ไม่พบ</th></tr></thead><tbody>`+all.map(t=>{const w=t.q.way;
+      if(t.err)return`<tr${w===way?' class="me"':''}><th>${NAME[w]}</th><td colspan="3">แทรกไม่ครบทุกคีย์</td></tr>`;
+      const hit=[],miss=[];for(let k=0;k<1000;k++){const r=look(w,t.tb,k);(r.ok?hit:miss).push(r.n)}
+      return`<tr${w===way?' class="me"':''}><th>${NAME[w]}</th><td>${t.total}</td><td>${avg(hit)}</td><td>${avg(miss)}</td></tr>`}).join('')
+    +`</tbody></table><p>ตอนสร้าง = จำนวนรวม ส่วนการค้นหา = ค่าเฉลี่ยต่อครั้ง ที่ไม่พบคิดจากทุกคีย์ 0 ถึง 999 ที่ไม่อยู่ในตาราง Chaining นับโหนดที่ตรวจ วิธีอื่นนับช่องที่สืบค้น จึงเทียบกันตรง ๆ ไม่ได้ทั้งหมด</p>`}
+  p.scrollTop=end?p.scrollHeight:0}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+function load(){stop();answers={};
+  T=build(query());T.keys=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);all=Object.keys(NAME).map(w=>build({way:w,op:'build',m:M,a:nums}));
+  document.querySelectorAll('[data-way]').forEach(b=>{const on=b.dataset.way===way;b.setAttribute('aria-pressed',on);if(on)$('opt').scrollLeft=b.offsetLeft-$('opt').offsetLeft-20});
+  document.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op===op));
+  $('kbox').hidden=op==='build';if(op!=='build')$('k').value=ks[op];$('m').value=M;showCode();
+  cur=0;for(const e of els.values())e.remove();els.clear();
+  $('nums').innerHTML=nums.map((v,i)=>isDel(v)?`<span class="num del"><b>ลบ ${keyOf(v)}</b><button type="button" data-x="${i}" aria-label="นำคำสั่งลบ ${keyOf(v)} ออก">×</button></span>`
+    :`<span class="num"><input id="n${i}" inputmode="numeric" maxlength="3" value="${v}" aria-label="คีย์ที่แทรกลำดับที่ ${i+1}" autocomplete="off"><button type="button" data-x="${i}" aria-label="นำ ${v} ออก">×</button></span>`).join('');
+  keep();size();show(0)}
+const err=t=>$('err').textContent=t,RULE='กรอกได้เฉพาะจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)';
+$('opt').onclick=e=>{const b=e.target.closest('[data-way]');if(b){err('');way=b.dataset.way;load()}};
+$('acts').onclick=e=>{const b=e.target.closest('[data-op]');if(b){err('');op=b.dataset.op;load()}};
+$('k').onchange=()=>{const v=$('k').value.trim();if(!/^\d{1,3}$/.test(v)){$('k').value=ks[op];return err(RULE)}err('');ks[op]=+v;load()};
+$('m').onchange=()=>{err('');M=+$('m').value;load()};
+$('nums').onchange=e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();
+  if(!/^\d{1,3}$/.test(v)){e.target.value=nums[i];return err(RULE)}
+  err('');nums[i]=+v;load()};
+$('nums').onclick=e=>{const b=e.target.closest('[data-x]');if(b){err('');nums.splice(+b.dataset.x,1);load()}};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('newnum').value.split(/[\s,]+/).filter(Boolean);
+  if(!t.length)return err('พิมพ์คีย์ที่ต้องการเพิ่มก่อน');
+  const bad=t.find(x=>!/^\d{1,3}$/.test(x));
+  if(bad)return err(`เพิ่ม "${bad}" ไม่ได้ ${RULE}`);
+  if(nums.length+t.length>MAX)return err(`ใส่ได้ไม่เกิน ${MAX} รายการ ตอนนี้มี ${nums.length} รายการ`);
+  err('');nums.push(...t.map(Number));$('newnum').value='';load()};
+$('rand').onclick=()=>{err('');const n=nums.filter(x=>!isDel(x)).length||DEF.length,s=new Set();while(s.size<n)s.add(Math.floor(Math.random()*999)+1);nums=[...s];load()};
+$('reset').onclick=()=>{err('');nums=DEF.slice();M=13;ks={...KS};load()};
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keys.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{const d=e.target.dataset;
+  if(d.go){nums.push(op==='delete'?'D'+ks.delete:ks.insert);if(op==='insert')ks.search=ks.insert;op='search';load();return $('next').focus()} // เก็บผลไว้ แล้วไปค้นหาในตารางใหม่
+  if(!d.a)return;answers[cur]=+d.a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size()};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size()}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>

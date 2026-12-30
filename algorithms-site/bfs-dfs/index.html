@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>BFS และ DFS ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนการค้นหาตามแนวกว้าง (Breadth-First Search, BFS) การค้นหาตามแนวลึก (Depth-First Search, DFS) เส้นทางสั้นที่สุด และส่วนประกอบเชื่อมโยงแบบ interactive. Students step forward and back through BFS, shortest path reconstruction, recursive DFS and connected components on the same graph, choose the source vertex, close edges, and watch the queue, call stack, dist, parent and label arrays change while the running line of Python is highlighted. Navy, sky blue and yellow theme with light and dark modes, adjacency lists and a quiz. A graph traversal visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#school{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#eeca2b}#eye{height:46px;width:auto;aspect-ratio:92/52;flex:none}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap;flex:none}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#ops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px 0;background:var(--side)}
+#opt{display:flex;gap:4px;overflow-x:auto;padding:3px;margin:-3px}
+#opt button{flex:none;padding:0 12px}
+#opt .en,#acts .en{display:block;font-size:12px;font-weight:500;line-height:13px}
+button:has(>.en){line-height:18px}
+.par{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}.par label{display:flex;gap:6px;align-items:center;font-weight:600}.par[hidden]{display:none}
+.par input{width:60px;text-align:center;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;font-weight:600}
+.par select{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;padding:0 6px}
+#err.info{color:var(--Li)}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(370px,30vw,460px));min-height:0}
+ #code div{width:auto}#code div>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--n)*1ch);text-indent:calc(var(--n)*-1ch)}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:1/-1;grid-row:2}#eye{height:34px}#school{justify-self:end}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+[hidden]{display:none!important}
+#ord{font-weight:600;font-size:15px}
+#ops .par{gap:4px 6px}#ops button{padding:0 10px}@media(min-width:561px){#nums{gap:4px}.num input{width:37px}.num button{width:21px}#add input{width:96px}#data{gap:6px}#data>button{padding:0 10px}}
+#quiz button.plain{color:var(--Li);font-size:16px}
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.wire.old,.wire.nil{stroke-dasharray:6 6}.wire.nil{stroke:var(--Cl);stroke-width:3}.ax{font:600 16px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;fill:var(--soft)!important}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+/* กราฟ */
+.ax{font-size:20px!important}.axs{font:500 16px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;fill:var(--soft)!important}.idx{font-size:19px}#say.end{display:flex;gap:16px;align-items:center;justify-content:space-between}#say.end #quiz{margin:0;flex:none}#say.end #fb:empty{display:none}
+#ops{padding:6px 16px}#hint{color:var(--soft);font-size:14px;font-weight:500}.par label[hidden]{display:none}
+.wire{stroke-width:2.5}.wire.tree{stroke:var(--sky);stroke-width:6}.wire.back{stroke:var(--Cl);stroke-width:3;stroke-dasharray:8 6}
+.wire.off{stroke:var(--line);stroke-width:2;stroke-dasharray:2 7}.shut{font-size:26px;font-weight:600;fill:var(--bad)!important}
+.arr{fill:var(--G)}.hit{fill:transparent;stroke:transparent;stroke-width:26;cursor:pointer;pointer-events:all}circle.hit{stroke-width:0}
+line.hit:hover{stroke:var(--yellow);stroke-opacity:.35}line.hit:focus-visible{stroke:var(--yellow);stroke-opacity:.6;outline:0;box-shadow:none}circle.hit:hover{stroke:var(--yellow);stroke-width:5}
+.val{font-size:18px;font-weight:600;fill:var(--soft)!important}.val.now{fill:var(--Gi)!important}
+#pane mark{background:var(--C);color:#1d1000;border-radius:4px;padding:0 5px}#pane dt.me,#pane dt.me+dd{color:var(--ink);background:var(--hl);color:var(--hlink)}#pane dl{align-items:baseline}
+@media(max-width:560px){#ops{padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+/* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
+@media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1199px){header p span{display:none}header h1{font-size:20px}}
+@media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
+  <div><h1>9.5–9.6 การค้นหาตามแนวกว้างและแนวลึก (BFS และ DFS)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 9 กราฟและการท่องไปในกราฟ</span></p></div>
+  <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="ops" aria-label="การดำเนินการ">
+  <div id="opt"><button class="plain" type="button" data-op="bfs">9.5.1 BFS</button><button class="plain" type="button" data-op="path">9.5.3 เส้นทางสั้นที่สุด <span class="en">(Shortest Path)</span></button><button class="plain" type="button" data-op="dfs">9.6 DFS</button><button class="plain" type="button" data-op="comp">9.6 ส่วนประกอบเชื่อมโยง <span class="en">(Connected Component)</span></button></div>
+  <div class="par"><label id="ps"><span id="sl"></span><select id="vs"></select></label><label id="pt">ถึง t = <select id="vt"></select></label></div>
+  <div class="par"><button class="plain" id="shut" type="button">ปิดถนน 4–6 และ 5–7</button><button class="plain" id="reset" type="button">ค่าเริ่มต้น</button></div>
+  <span id="hint"></span>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="กราฟ คิวหรือคอลสแตก และอาเรย์"><svg id="live" aria-hidden="true"></svg><svg id="svg" role="group" aria-label="กราฟ"></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="adj">รายการประชิด</button><button role="tab" data-t="vars">ตัวแปร</button><button role="tab" data-t="stack">คอลสแตก</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="1">100%</option><option value=".85">85%</option><option value=".68" selected>68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: อัลกอริทึม 9.1 ถึง 9.3 (None ใน Python = NIL ในตำรา)
+   get_path ตำราบรรยายไว้ในหัวข้อ 9.5.3 แต่ไม่มีรหัสเทียม
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const FN={
+head:`from collections import deque
+INF = float("inf")  # แทน ∞`,
+bfs:`def bfs(G, s):
+    dist = [None] * G.n
+    parent = [None] * G.n
+    for v in range(G.n):
+        dist[v] = INF
+        parent[v] = None
+    dist[s] = 0
+    Q = deque()
+    Q.append(s)  # ENQUEUE
+    while len(Q) > 0:
+        u = Q.popleft()  # DEQUEUE
+        for v in G.Adj[u]:
+            if dist[v] == INF:  # ยังไม่ถูกค้นพบ
+                dist[v] = dist[u] + 1
+                parent[v] = u
+                Q.append(v)  # ENQUEUE
+    return dist, parent`,
+get_path:`def get_path(parent, s, t):
+    if t != s and parent[t] is None:
+        return []  # ไปไม่ถึง t
+    path = []
+    v = t
+    while v is not None:
+        path.append(v)
+        v = parent[v]
+    path.reverse()
+    return path`,
+dfs_visit:`def dfs_visit(G, u, label, c):
+    label[u] = c
+    for v in G.Adj[u]:
+        if label[v] == 0:  # ยังไม่ถูกเยี่ยม
+            dfs_visit(G, v, label, c)`,
+main:`label = [0] * G.n
+dfs_visit(G, s, label, 1)`,
+connected_components:`def connected_components(G):
+    label = [None] * G.n
+    for v in range(G.n):
+        label[v] = 0  # 0 = ยังไม่ถูกเยี่ยม
+    c = 0
+    for u in range(G.n):
+        if label[u] == 0:
+            c = c + 1
+            dfs_visit(G, u, label, c)
+    return c, label`};
+const OPS={bfs:['head','bfs'],path:['get_path'],dfs:['dfs_visit','main'],comp:['dfs_visit','connected_components']};
+function codeOf(op){const lines=[],at={};OPS[op].forEach((f,i)=>{if(i)lines.push('');at[f]=lines.length;lines.push(...FN[f].split('\n'))});return{lines,at}}
+
+/* กราฟในรูปที่ 9.1 วางตำแหน่งตามรูปที่ 9.3
+   at[v] = [คอลัมน์, แถว] แถว 0 = บน, 1 = ล่าง   E = [u, v] หรือ [u, v, น้ำหนัก] ถ้าใส่น้ำหนัก หน้าเว็บจะแสดงบนเส้นเชื่อม */
+const GRAPH={n:9,at:[[0,.5],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1],[4,0],[4,1]],
+  E:[[0,1],[0,2],[1,3],[2,4],[3,5],[4,5],[4,6],[5,7],[6,8],[7,8]]};
+
+const safe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const py=v=>Array.isArray(v)?'['+v.map(py).join(', ')+']':v==null?'None':v===Infinity?'∞':String(v);
+const ek=(u,v)=>Math.min(u,v)+'-'+Math.max(u,v);
+
+/* q = {op, s: จุดต้นทาง, t: ปลายทาง, off: เส้นเชื่อมที่ปิด, G: กราฟอื่น (ใช้ตอนทดสอบ)} */
+function build(q){
+  const{op}=q,G=q.G||GRAPH,n=G.n,off=new Set((q.off||[]).map(e=>ek(e[0],e[1]))),E=G.E.filter(e=>!off.has(ek(e[0],e[1])));
+  const Adj=Array.from({length:n},()=>[]);for(const[u,v]of E){Adj[u].push(v);Adj[v].push(u)}Adj.forEach(a=>a.sort((x,y)=>x-y));
+  const s=q.s??0,t=q.t??0,steps=[],stack=[],code=codeOf(op);
+  // rows = อาเรย์ที่แสดงใต้กราฟ, line = คิวหรือจุดยอดในคอลสแตก, seen = ลำดับที่ค้นพบหรือเยี่ยม
+  // tree = เส้นเชื่อมของทรี [แม่, ลูก], other = เส้นเชื่อมที่ตรวจแล้วและไม่ใช่ของทรี, fin = จุดยอดที่ตรวจจุดยอดประชิดครบแล้ว
+  let rows={},line=[],seen=[],tree=[],other=[],fin=new Set(),cur=null,checks=0,walk=[],res;
+  const B=v=>`<b>${safe(py(v))}</b>`;
+  const add=(fn,l,text,x={})=>{const f=stack[stack.length-1],vars={};if(f)for(const k in f.v)vars[k]=py(f.v[k]);
+    const mark={};for(let v=0;v<n;v++)if(fin.has(v))mark[v]='G';else if(line.includes(v))mark[v]='L';
+    if(cur!=null&&!fin.has(cur))mark[cur]='P';
+    if(x.look!=null)mark[x.look]='C';
+    const r={};for(const k in rows)r[k]=rows[k].slice();
+    steps.push({line:fn?code.at[fn]+l:0,text,key:false,rows:r,q:line.slice(),seen:seen.slice(),tree:tree.map(e=>e.slice()),other:other.map(e=>e.slice()),walk:walk.slice(),
+      cur,checks,vars,stack:stack.map(f=>f.name),...x,mark:{...mark,...x.mark}})};
+  const call=(name,args,v,f)=>{stack.push({name:`${name}(${args})`,v});const r=f(v);stack.pop();return r};
+  const isOther=(u,v)=>other.some(e=>ek(...e)===ek(u,v));
+
+  const bfs=()=>call('bfs',`G, s=${s}`,{s},v=>{const go=(...e)=>add('bfs',...e),dist=rows.dist=Array(n).fill(null);
+    go(2,`สร้างอาเรย์ dist สำหรับเก็บจำนวนเส้นเชื่อมจาก s`);const parent=rows.parent=Array(n).fill(null);go(3,`สร้างอาเรย์ parent สำหรับเก็บจุดยอดที่ค้นพบ v`);
+    for(let i=0;i<n;i++){v.v=i;go(4,`v = ${B(i)}`);dist[i]=Infinity;go(5,`dist[${i}] = <b>∞</b> หมายถึงยังไม่ถูกค้นพบ`);go(6,`parent[${i}] = <b>None</b> (NIL ในตำรา)`)}
+    go(4,`ทุกจุดยอดมี dist = <b>∞</b> หมายถึงยังไม่ถูกค้นพบ และ parent = <b>None</b> (NIL ในตำรา)`,{key:true});
+    dist[s]=0;go(7,`dist[${s}] = <b>0</b> เพราะ s ห่างจากตัวเอง 0 เส้นเชื่อม`);const Q=line;v.Q=Q;go(8,`สร้างคิวว่าง`);
+    Q.push(s);seen.push(s);go(9,`นำจุดต้นทาง s = ${B(s)} เข้าคิว โดยมี dist[${s}] = <b>0</b>`,{key:true});let round=0;
+    for(;;){
+      if(!Q.length){go(10,`คิวว่างแล้ว จึงออกจาก while`,{key:true});break}
+      go(10,`คิวยังมี ${Q.length} จุดยอด จึงทำต่อ`);
+      const before=Q.slice(),u=Q.shift();cur=u;v.u=u;round++;
+      go(11,`รอบที่ ${round}: นำ u = ${B(u)} ซึ่งอยู่หัวคิวออก แล้วตรวจจุดยอดประชิด ${B(Adj[u])}`,
+        {key:true,...(before.length>1?{pick:0,ask:{q:`คิวขณะนี้คือ ${B(before)} จุดยอดใดออกจากคิวก่อน`,o:[...new Set([before[0],before[before.length-1]])].map(String)}}:{})});
+      for(const w of Adj[u]){v.v=w;go(12,`จุดยอดประชิดตัวต่อไปของ ${B(u)} คือ v = ${B(w)}`,{look:w,probe:[u,w]});
+        const yes=dist[w]===Infinity;checks++;
+        if(!yes&&parent[u]!==w&&parent[w]!==u&&!isOther(u,w))other.push([u,w]);
+        go(13,yes?`dist[${w}] เป็น <b>∞</b> จุดยอด ${B(w)} จึงยังไม่ถูกค้นพบ`:`dist[${w}] = ${B(dist[w])} จุดยอด ${B(w)} ถูกค้นพบแล้ว จึงข้ามไป ไม่เข้าคิวซ้ำ`,
+          {key:true,look:w,probe:[u,w],tag:yes?`dist[${w}] = ∞`:`dist[${w}] = ${dist[w]}`,pick:yes?0:1,ask:{q:`ตรวจ v = ${B(w)} จาก u = ${B(u)} ต้องทำอะไรต่อ`,o:['นำ v เข้าคิว','ข้ามไป']}});
+        if(yes){dist[w]=dist[u]+1;go(14,`dist[${w}] = dist[${u}] + 1 = ${B(dist[w])} เป็นการทำเครื่องหมายว่าค้นพบแล้ว`,{look:w});
+          parent[w]=u;tree.push([u,w]);go(15,`parent[${w}] = ${B(u)} เพราะค้นพบ ${B(w)} จาก ${B(u)}`,{look:w});
+          Q.push(w);seen.push(w);go(16,`ค้นพบ ${B(w)} กำหนด dist[${w}] = ${B(dist[w])}, parent[${w}] = ${B(u)} แล้วนำเข้าท้ายคิว`,{key:true})}}
+      fin.add(u);go(12,`ตรวจจุดยอดประชิดของ ${B(u)} ครบแล้ว`);cur=null}
+    go(17,`return dist, parent`);return[dist,parent]});
+
+  const visit=(u,label,c,from)=>call('dfs_visit',`G, u=${u}, label, c=${c}`,{u,c},v=>{const go=(...e)=>add('dfs_visit',...e);
+    line.push(u);cur=u;label[u]=c;seen.push(u);if(from!=null)tree.push([from,u]);
+    go(2,`เยี่ยม ${B(u)} กำหนด label[${u}] = ${B(c)} แล้วตรวจจุดยอดประชิด ${B(Adj[u])}`,{key:true});
+    for(const w of Adj[u]){v.v=w;cur=u;go(3,`จุดยอดประชิดตัวต่อไปของ ${B(u)} คือ v = ${B(w)}`,{look:w,probe:[u,w]});
+      const yes=label[w]===0;checks++;let why='';
+      if(!yes){if(w===from)why='และเป็นโหนดแม่ในทรี';else if(tree.some(e=>e[0]===u&&e[1]===w)||isOther(u,w))why='ผ่านเส้นเชื่อมนี้มาก่อนแล้ว';else{other.push([u,w]);why=`เส้นเชื่อม ${u}–${w} เป็น<b>เส้นเชื่อมย้อนกลับ</b> (Back Edge)`}}
+      go(4,yes?`label[${w}] เป็น <b>0</b> จุดยอด ${B(w)} จึงยังไม่ถูกเยี่ยม`:`label[${w}] = ${B(label[w])} จุดยอด ${B(w)} ถูกเยี่ยมแล้ว จึงข้ามไป ${why}`,
+        {key:true,look:w,probe:[u,w],tag:`label[${w}] = ${label[w]}`,pick:yes?0:1,ask:{q:`ตรวจ v = ${B(w)} จาก u = ${B(u)} ต้องทำอะไรต่อ`,o:['เรียก dfs_visit ที่ v','ข้ามไป']}});
+      if(yes){go(5,`เรียก dfs_visit ที่ ${B(w)} โดยพัก ${B(u)} ไว้ในคอลสแตก`,{look:w});visit(w,label,c,u);cur=u}}
+    fin.add(u);line.pop();
+    go(3,`ตรวจจุดยอดประชิดของ ${B(u)} ครบแล้ว `+(from!=null?`จึงย้อนกลับไปที่ ${B(from)}`:`และไม่มีจุดยอดให้ย้อนกลับ การเรียกครั้งแรกจึงจบ`),{key:true});cur=null});
+
+  // ลำดับของ BFS และ DFS จากจุดเดียวกัน ใช้เทียบในขั้นสุดท้าย (คำนวณแยกจากส่วนที่จำลองโค้ด)
+  const orderB=()=>{const o=[s];for(let i=0;i<o.length;i++)for(const w of Adj[o[i]])if(!o.includes(w))o.push(w);return o};
+  const orderD=()=>{const o=[],f=u=>{o.push(u);for(const w of Adj[u])if(!o.includes(w))f(w)};f(s);return o};
+  const start=(t,x)=>add('',0,t,{key:true,...x}),done=(t,x)=>add('',0,t,{key:true,done:1,...x});
+  const miss=()=>{const m=[];for(let v=0;v<n;v++)if(!seen.includes(v))m.push(v);return m.length?` ส่วน ${B(m)} ไปไม่ถึงจาก ${B(s)}`:''};
+  if(op==='bfs'){start(`กราฟมี ${n} จุดยอด ${E.length} เส้นเชื่อม กด Next เพื่อเริ่ม BFS จากจุดต้นทาง s = ${B(s)}`,{mark:{[s]:'P'}});res=bfs();
+    done(`BFS ค้นพบทีละชั้นตามลำดับ ${B(seen)}${miss()} ถ้าใช้ DFS จากจุดเดียวกันจะได้ลำดับ ${B(orderD())}`)}
+  else if(op==='dfs'){start(`กราฟมี ${n} จุดยอด ${E.length} เส้นเชื่อม กด Next เพื่อเริ่ม DFS จาก s = ${B(s)}`,{mark:{[s]:'P'}});
+    const label=rows.label=Array(n).fill(0);add('main',1,`ทุกจุดยอดมี label = <b>0</b> หมายถึงยังไม่ถูกเยี่ยม`,{key:true,vars:{s:py(s)}});add('main',2,`เรียก dfs_visit ที่ s = ${B(s)}`,{vars:{s:py(s)}});visit(s,label,1,null);res=label;
+    done(`DFS เยี่ยมให้ลึกที่สุดก่อน ได้ลำดับ ${B(seen)}${miss()} ถ้าใช้ BFS จากจุดเดียวกันจะได้ลำดับ ${B(orderB())}`)}
+  else if(op==='comp'){start(`กราฟมี ${n} จุดยอด ${E.length} เส้นเชื่อม กด Next เพื่อหาส่วนประกอบเชื่อมโยง`);
+    res=call('connected_components','G',{},v=>{const go=(...e)=>add('connected_components',...e),label=rows.label=Array(n).fill(null);go(2,`สร้างอาเรย์ label`);
+      for(let i=0;i<n;i++){v.v=i;go(3,`v = ${B(i)}`);label[i]=0;go(4,`label[${i}] = <b>0</b>`)}
+      go(3,`ทุกจุดยอดมี label = <b>0</b> หมายถึงยังไม่ถูกเยี่ยม`,{key:true});let c=0;v.c=0;go(5,`c = <b>0</b> ยังไม่พบส่วนประกอบเชื่อมโยง`);
+      for(let u=0;u<n;u++){v.u=u;go(6,`u = ${B(u)}`,{look:u});const yes=!label[u];
+        go(7,yes?`label[${u}] เป็น <b>0</b> จุดยอด ${B(u)} ยังไม่ถูกเยี่ยม จึงพบส่วนประกอบเชื่อมโยงใหม่`:`label[${u}] = ${B(label[u])} จุดยอด ${B(u)} ถูกเยี่ยมแล้ว จึงข้ามไป`,
+          {key:true,look:u,tag:`label[${u}] = ${label[u]}`,pick:yes?0:1,ask:{q:`ลูปมาถึง u = ${B(u)} พบส่วนประกอบเชื่อมโยงใหม่หรือไม่`,o:['พบใหม่ จึงเพิ่ม c','ไม่ใช่ ข้ามไป']}});
+        if(yes){c++;v.c=c;go(8,`c = ${B(c)}`,{look:u});go(9,`เรียก dfs_visit ที่ ${B(u)} เพื่อให้ทุกจุดยอดที่ไปถึงได้มี label เป็น ${B(c)}`,{look:u});visit(u,label,c,null)}}
+      go(6,`ตรวจครบทุกจุดยอดแล้ว`);go(10,`return c, label`);return[c,label]});
+    const g=[];res[1].forEach((c,v)=>(g[c-1]=g[c-1]||[]).push(v));
+    done(`มีส่วนประกอบเชื่อมโยง c = ${B(res[0])} ส่วน `+(n>1&&res[0]===n?'แต่ละจุดยอดอยู่แยกกันทั้งหมด':g.map((a,i)=>`c = ${i+1}: ${B(a)}`).join(' ')),{mark:Object.fromEntries(res[1].map((c,v)=>[v,c%2?'L':'R']))})}
+  else{ // เส้นทาง: ใช้ parent จาก BFS ที่ทำเสร็จแล้ว
+    const o=orderB(),parent=Array(n).fill(null),d=Array(n).fill(Infinity);d[s]=0;for(const u of o)for(const w of Adj[u])if(w!==s&&parent[w]===null){parent[w]=u;d[w]=d[u]+1;tree.push([u,w])}
+    rows.parent=parent;start(`เส้นหนาคือทรี BFS จาก s = ${B(s)} กด Next เพื่อย้อนจาก t = ${B(t)} ไปตาม parent จนถึง s`,{mark:{[s]:'P',[t]:'R'}});
+    res=call('get_path',`parent, s=${s}, t=${t}`,{s,t},v=>{const go=(l,x,y={})=>add('get_path',l,x,{...y,mark:{...Object.fromEntries(walk.map(w=>[w,'G'])),...y.mark}});
+      if(t!==s&&parent[t]===null){go(2,`parent[${t}] เป็น <b>None</b> และ t ไม่ใช่ s แสดงว่าไปไม่ถึง ${B(t)}`,{key:true,mark:{[t]:'C'}});go(3,`return <b>[]</b> คือรายการว่าง`);return[]}
+      go(2,t===s?`t เท่ากับ s จึงทำต่อ`:`parent[${t}] = ${B(parent[t])} ไม่ใช่ None จึงไปถึง ${B(t)} ได้`,{mark:{[t]:'C'}});const p=line;v.path=p;go(4,`สร้างรายการว่าง path`);
+      let x=t;v.v=x;go(5,`เริ่มที่ v = t = ${B(t)}`,{mark:{[x]:'C'}});
+      for(;;){if(x===null){go(6,`v เป็น <b>None</b> แสดงว่าผ่าน s แล้ว จึงออกจาก while`);break}
+        go(6,`v = ${B(x)} ไม่ใช่ None จึงทำต่อ`,{mark:{[x]:'C'}});p.push(x);walk.push(x);go(7,`เก็บ ${B(x)} ลงใน path`,{key:true,mark:{[x]:'C'}});
+        const y=x,nx=Adj[y];x=parent[y];v.v=x;
+        go(8,x===null?`parent[${y}] เป็น <b>None</b> เพราะ ${B(y)} คือ s`:`v = parent[${y}] = ${B(x)} ย้อนไปจุดยอดก่อนหน้า`,
+          {key:true,mark:x===null?{}:{[x]:'C'},...(x!==null&&nx.length>1?{pick:nx.indexOf(x),ask:{q:`อยู่ที่ ${B(y)} ต้องย้อนไปจุดยอดใด (ดู parent[${y}])`,o:nx.map(String)}}:{})})}
+      p.reverse();go(9,`กลับลำดับของ path ได้เส้นทางจาก s ถึง t คือ ${B(p)}`,{key:true});go(10,`return path`);return p});
+    line=res.slice();const k=res.length-1,g=Object.fromEntries(res.map(v=>[v,'G']));
+    done(res.length?k?`เส้นทางสั้นที่สุดจาก ${B(s)} ถึง ${B(t)} คือ ${B(res)} ผ่าน ${B(k)} เส้นเชื่อม BFS นับจำนวนเส้นเชื่อม ไม่ได้รวมน้ำหนัก`:`t คือ s เอง เส้นทางจึงเป็น ${B(res)} และผ่าน <b>0</b> เส้นเชื่อม`:`ไปไม่ถึง ${B(t)} จาก ${B(s)} จึงได้รายการว่าง <b>[]</b>`,{mark:res.length?g:{[t]:'R'}})}
+  return{q,steps,code,res,order:op==='path'?null:seen.slice(),Adj,G,off,s,t}
+}
+const CLOSED=[[4,6],[5,7]]; // ถนนที่ปิดในหัวข้อ 9.6 และรูปที่ 9.4
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',KEY='bfsdfs-v1';
+let op='bfs',s=0,t=8,off=[];
+let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.op)save={...save,...hot};
+const okV=v=>Number.isInteger(v)&&v>=0&&v<GRAPH.n;
+if(OPS[save.op])op=save.op;if(okV(save.s))s=save.s;if(okV(save.t))t=save.t;
+if(Array.isArray(save.off))off=GRAPH.E.filter(e=>save.off.some(o=>Array.isArray(o)&&ek(o[0],o[1])===ek(e[0],e[1]))).map(e=>e.slice(0,2));
+let T,cur=0,timer=0,playing=false,tab='adj',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({op,s,t,off,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+
+/* ---------- โค้ด Python ---------- */
+const esc=safe;
+const paint=l=>l.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|return|for|in|while|and|is|not|from|import|None)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^(bfs|get_path|dfs_visit|connected_components|deque|range|len|float)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>{$('code').innerHTML=T.code.lines.map((l,i)=>`<div><i>${i+1}</i><span style="--n:${l.search(/\S|$/)+4}">${paint(l)||' '}</span></div>`).join('');$('code').scrollTop=0};
+
+/* ---------- วาดแผนผัง ---------- */
+// svg#live = คิวหรือคอลสแตก กับลำดับการเยี่ยม ตรึงไว้บนสุด, svg#svg = กราฟ และอาเรย์ dist, parent หรือ label
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['back','lines','cells','top','hit']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+layers.live=document.createElementNS(NS,'g');live.append(layers.live);
+svg.insertAdjacentHTML('afterbegin','<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path class="arr" d="M0 0L10 5L0 10z"/></marker></defs>');
+const TOP=82,RH=44,GUT=132;let D=60,GAP=158,TY=316,BW=46,VF=22,W=640,wide=true,LH=66,H=400;
+const cols=Math.max(...GRAPH.at.map(p=>p[0]));
+let GX=200,GX0=80;
+const VX=v=>GX0+GRAPH.at[v][0]*GX,VY=v=>TOP+GRAPH.at[v][1]*GAP;
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+// ปลายเส้นอยู่ที่ขอบวงกลม
+const ends=(u,v,gap=D/2)=>{const a=[VX(u),VY(u)],b=[VX(v),VY(v)],d=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/d*gap,y=(b[1]-a[1])/d*gap;return{x1:a[0]+x,y1:a[1]+y,x2:b[0]-x,y2:b[1]-y}};
+
+const NAMES={bfs:['คิว Q','หัว → ท้าย','ลำดับที่ค้นพบ'],path:['path','รายการจุดยอด',''],dfs:['คอลสแตก','ล่าง → บน','ลำดับที่เยี่ยม'],comp:['คอลสแตก','ล่าง → บน','ลำดับที่เยี่ยม']};
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const st=T.steps[cur],before=T.steps[cur-1],want=new Map(),n=T.G.n,O=T.q.op;
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const cell=(layer,key,cx,cy,w,h,val,cls,more={})=>want.set(key,{layer,tag:'cell',pos:[cx-w/2,cy-h/2],val:String(val),cls,cw:w,ch:h,...more});
+  const pill=(key,x,y,t,cls)=>{const w=[...t].length*12.2+18,h=w/2+4;want.set(key,{layer:'top',tag:'pill',pos:[Math.min(Math.max(x,h),W-h),y],val:t,cls:'pill '+cls,w})};
+  const tone=v=>st.mark[v]||'N';
+  // แถวบน: คิวหรือคอลสแตก และลำดับการเยี่ยม
+  const nm=NAMES[O],bar=(id,x0,y,a,b,items,cls,frame)=>{
+    put('live',id+'a','text',{class:'ax',x:x0,y:y+(b?18:28)},a);if(b)put('live',id+'b','text',{class:'axs',x:x0,y:y+38},b);
+    put('live',id+'f','rect',{class:frame,x:x0+GUT-4,y,width:n*BW+8,height:42,rx:8});
+    items.forEach((v,i)=>cell('live',id+v,x0+GUT+i*BW+BW/2,y+21,BW-6,34,v,cls(v),{in:id==='Q'?[36,0]:null}))};
+  bar('Q',10,12,nm[0],nm[1],st.q,v=>O==='path'?'G':v===st.cur?'P':'L','frame act');
+  if(nm[2])bar('O',wide?10+GUT+n*BW+44:10,wide?12:66,nm[2],'',st.seen,v=>tone(v)==='N'?'G dim':tone(v)+' dim','slot');
+  // เส้นเชื่อม
+  const has=(l,u,v)=>l.findIndex(e=>ek(...e)===ek(u,v)),walkE=new Set(st.walk.slice(1).map((v,i)=>ek(v,st.walk[i])));
+  for(const[u,v,w]of T.G.E){const k=ek(u,v),closed=T.off.has(k),p=ends(u,v),ti=has(st.tree,u,v),oi=has(st.other,u,v);
+    const dash=!closed&&(oi>=0||(O==='path'&&ti<0));
+    put('back','e'+k,'line',{class:closed?'wire off':dash?(O==='dfs'||O==='comp'?'wire back':'wire old'):'wire',...p});
+    if(closed)put('back','x'+k,'text',{class:'shut',x:(p.x1+p.x2)/2,y:(p.y1+p.y2)/2+9},'×');
+    if(w!=null)put('top','w'+k,'text',{class:'idx side',x:(p.x1+p.x2)/2,y:(p.y1+p.y2)/2-8},w);
+    if(ti>=0&&!closed){const[a,b]=st.tree[ti];put('lines','t'+k,'line',{class:'wire '+(O==='path'?walkE.has(k)?'on':'tree':'on'),...ends(a,b,D/2+(O==='path'?0:2)),...(O==='path'?{}:{'marker-end':'url(#arr)'})})}
+    put('hit','h'+k,'line',{class:'hit',...p,'data-e':k,tabindex:0,role:'button','aria-pressed':closed,'aria-label':`เส้นเชื่อม ${u}–${v} ${closed?'ปิดอยู่ กดเพื่อเปิด':'เปิดอยู่ กดเพื่อปิด'}`})}
+  if(st.probe){const[u,v]=st.probe;put('lines','probe'+cur,'line',{class:'cmp draw',pathLength:1,...ends(u,v)})}
+  // จุดยอด พร้อมชื่อตัวแปรและค่า dist หรือ label
+  const dist=st.rows.dist,label=st.rows.label;
+  for(let v=0;v<n;v++){const x=VX(v),y=VY(v),up=GRAPH.at[v][1]===0,m=tone(v);
+    cell('cells','v'+v,x,y,D,D,v,m,{big:1});
+    if(v===st.cur)put('cells','ring','circle',{class:'frame act',cx:x,cy:y,r:D/2+6});
+    // ชื่อตัวแปรอยู่หน้าค่า dist หรือ label ถ้ามีป้ายเงื่อนไขอยู่ที่จุดนี้แล้ว ไม่ต้องแสดงซ้ำ
+    const who=O==='path'?st.vars.v===String(v)?'v':v===T.s?v===T.t?'s = t':'s':v===T.t?'t':'':v===st.look?O==='comp'&&!st.probe?'u':'v':v===st.cur?'u':O!=='comp'&&v===T.s?'s':'';
+    const val=dist?.[v]!=null?`dist ${py(dist[v])}`:label?.[v]?`c = ${label[v]}`:'',ty=up?y-D/2-13:y+D/2+VF+7,vw=val.length*VF*.6;
+    if(!(st.tag&&v===st.look)){
+      if(who)put('cells','n'+v,'text',{class:'ptr side',style:`font-size:${VF+3}px`,x:val?x-vw/2-VF*.7:x,y:ty},who);
+      if(val)put('cells','d'+v,'text',{class:'val side'+(before&&JSON.stringify((before.rows.dist||before.rows.label||[])[v])!==JSON.stringify((dist||label)[v])?' now':''),style:`font-size:${VF}px`,x,y:ty},val)}
+    if(O!=='comp')put('hit','p'+v,'circle',{class:'hit',cx:x,cy:y,r:D/2+4,'data-v':v})}
+  if(st.tag){const v=st.look,up=GRAPH.at[v][1]===0;pill('q'+cur,VX(v),up?VY(v)-D/2-19:VY(v)+D/2+22,st.tag,'q')}
+  // อาเรย์ใต้กราฟ
+  const names=O==='bfs'?['dist','parent']:O==='path'?['parent']:['label'],cw=Math.min(100,Math.floor((W-GUT)/n)),x0=(W-GUT*.75-n*cw)/2;
+  put('back','ri','text',{class:'ax',x:x0,y:TY-7},'จุดยอด v');
+  for(let v=0;v<n;v++)put('back','i'+v,'text',{class:'idx',x:x0+GUT*.75+v*cw+cw/2,y:TY-7},v);
+  names.forEach((name,r)=>{const y=TY+4+r*RH,a=st.rows[name]||[];put('back','r'+name,'text',{class:'ax',style:'font-family:"IBM Plex Mono",monospace!important',x:x0,y:y+25},name);
+    for(let v=0;v<n;v++){const val=a[v],old=before?.rows[name]?.[v],now=before&&a.length&&old!==undefined&&old!==val&&st.line;
+      cell('back',name+v,x0+GUT*.75+v*cw+cw/2,y+18,cw-4,36,a.length?py(val):'',now?'G':O==='path'&&st.vars.v===String(v)?'C':!a.length||val==null||val===Infinity||name==='label'&&!val?'N dim':name==='label'&&val%2===0?'R dim':'L dim')}});
+  // คำอธิบายสี
+  const line=(c)=>`<svg width="26" height="16"><line class="wire ${c}" x1="1" y1="8" x2="25" y2="8"/></svg>`;
+  const dot=c=>`<svg width="16" height="16"><g class="cell ${c}"><rect x="1" y="1" width="14" height="14" rx="7"/></g></svg>`;
+  const key=O==='path'?[[dot('P'),'s'],[dot('R'),'t'],[dot('C'),'v ปัจจุบัน'],[line('tree'),'ทรี BFS'],[line('on'),'เส้นทางที่ได้']]
+    :[[dot('P'),'u ปัจจุบัน'],[dot('C'),'กำลังตรวจ'],[dot('L'),O==='bfs'?'รออยู่ในคิว':'อยู่ในคอลสแตก'],[dot('G'),'ตรวจครบแล้ว'],[dot('N'),O==='bfs'?'ยังไม่ถูกค้นพบ':'ยังไม่ถูกเยี่ยม'],[line('on'),'เส้นเชื่อมของทรี'],[line(O==='bfs'?'old':'back'),O==='bfs'?'เส้นเชื่อมอื่น':'เส้นเชื่อมย้อนกลับ']];
+  $('lg').innerHTML=key.map(([a,b])=>`<span>${a}${b}</span>`).join('');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  for(const[k,e]of els)if(!want.has(k)||want.get(k).tag!==e._tag){els.delete(k);e.remove()}
+  for(const[k,w]of want){let e=els.get(k);const fresh=!e;
+    if(w.tag==='cell'||w.tag==='pill'){
+      if(fresh){e=mk('g',{});e.append(mk('rect',{rx:w.tag==='pill'?11:w.big?D/2:6}),mk('text',{}))}
+      const[r,x]=e.children,isC=w.tag==='cell',old=e._pos;
+      set(e,{class:isC?'cell '+w.cls:w.cls});
+      if(isC){set(r,{width:w.cw,height:w.ch});set(x,{x:w.cw/2,y:w.ch/2+1,style:`font-size:${w.big?26:Math.min(22,(w.cw-6)/(Math.max(1,w.val.length)*.62))}px`},w.val)}
+      else{const h=34;set(r,{width:w.w,height:h,x:-w.w/2,y:-h/2});set(x,{x:0,y:1,style:'font-size:20px'},w.val)}
+      e.style.transform=tr(w.pos);e._pos=w.pos;
+      if(dir&&dur&&isC){const from=fresh?w.in&&dir>0?[w.pos[0]+w.in[0],w.pos[1]]:null:old&&(old[0]!==w.pos[0]||old[1]!==w.pos[1])?old:null;
+        if(from)e.animate([{transform:tr(from),opacity:fresh?0:1},{transform:tr(w.pos),opacity:1}],{duration:dur,easing:'ease-in-out'})}
+    }else{if(fresh)e=mk(w.tag,{});if(!w.a['marker-end'])e.removeAttribute('marker-end');set(e,w.a,w.text);
+      if(fresh&&dir>0&&dur&&k[0]==='t'){const a=w.a,len=Math.hypot(a.x2-a.x1,a.y2-a.y1);e.animate([{strokeDasharray:len,strokeDashoffset:len},{strokeDasharray:len,strokeDashoffset:0}],{duration:dur})}}
+    e._tag=w.tag;
+    if(fresh){els.set(k,e);layers[w.layer].append(e)}}
+  // เลื่อนจอตามจุดที่กำลังทำงาน
+  const el=$('stage'),at=st.look??st.cur??(st.vars.v!=null&&st.vars.v!=='None'?+st.vars.v:T.s);
+  if(!fit&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2))el.scrollTo({top:st.done||!st.line?0:(LH+VY(at)+90)*Z-(el.clientHeight+LH*Z)/2,left:VX(at)*Z-el.clientWidth/2,behavior:dir&&dur?'smooth':'auto'});
+}
+function size(){
+  const el=$('stage'),w=el.clientWidth,zv=$('zoom').value,n=T.G.n;fit=zv==='fit';const base=fit?.68:+zv;BW=Math.max(38,Math.min(46,Math.floor((w/base-GUT-29)/n)));const one=GUT+n*BW+28;
+  W=Math.max(one,Math.floor(w/base)-1);wide=W>=2*one||op==='path';LH=wide?66:120;const small=W<900;
+  GX=Math.min(300,(W-(small?150:240))/cols);GX0=(W-cols*GX)/2;D=Math.round(Math.min(72,GX*.56));VF=small?18:22;
+  // ใช้ความสูงของคอลัมน์ซ้ายซึ่งไม่เปลี่ยนตามความยาวของคำอธิบาย กราฟจึงไม่ขยับระหว่างเดินขั้นตอน
+  const rows=(op==='bfs'?2:1)*RH+12,rest=LH+TOP+D/2+VF+44+rows,room=innerWidth>=980?($('left').clientHeight-138)/base:0;
+  GAP=Math.min(320,Math.max(150,room-rest));TY=TOP+GAP+D/2+VF+44;H=TY+rows;
+  Z=fit?Math.min(1.3,w/W,(el.clientHeight-2)/(H+LH)):base;
+  for(const[e,h]of[[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  el.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keyed;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null);
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  // ก่อนตอบ ให้แสดงภาพของขั้นก่อนหน้า เพื่อไม่ให้ภาพเฉลยคำตอบ
+  if(wait){const real=cur;cur=Math.max(0,cur-1);draw(dir,calm.matches?0:Math.min(480,step()*.6));info();cur=real}
+  else{draw(dir,calm.matches?0:Math.min(480,step()*.6));info()}
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  const other={bfs:['dfs','ดู DFS บนกราฟนี้'],dfs:['bfs','ดู BFS บนกราฟนี้']}[op];
+  $('say').classList.toggle('end',!wait&&!!s.done&&!!other);
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${'LRG'[i]})">${o}</button>`).join('')
+    :s.done&&other?`<button type="button" class="plain" data-go="${other[0]}">${other[1]}</button>`:'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+}
+function info(){
+  const s=T.steps[cur];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane');
+  if(tab==='adj')p.innerHTML='<dl>'+T.Adj.map((a,u)=>`<dt${u===s.cur?' class="me"':''}>Adj[${u}]</dt><dd>[${a.map(v=>s.probe&&u===s.probe[0]&&v===s.probe[1]?`<mark>${v}</mark>`:v).join(', ')}]</dd>`).join('')+'</dl>';
+  else if(tab==='vars')p.innerHTML='<dl>'+Object.entries(s.vars).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')+(op==='path'?'':`<dt>ตรวจเส้นเชื่อม</dt><dd>${s.checks} ครั้ง${s.done?' (เส้นละ 2 ครั้ง)':''}</dd>`)
+    +`<dt>|V|, |E|</dt><dd>${T.G.n}, ${T.G.E.length-T.off.size}</dd></dl>`;
+  else p.innerHTML=s.stack.length?'<ol>'+s.stack.map(f=>`<li>${esc(f)}</li>`).join('')+'</ol>':'ยังไม่มีฟังก์ชันที่กำลังทำงาน';
+  if(tab==='stack')p.scrollTop=p.scrollHeight;
+  else if(tab==='adj'){const m=p.querySelector('.me');if(m){const y=m.offsetTop-p.offsetTop;if(y<p.scrollTop||y>p.scrollTop+p.clientHeight-34)p.scrollTop=y-50}}
+  else p.scrollTop=0}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+const same=(a,b)=>a.length===b.length&&a.every(e=>b.some(f=>ek(...e)===ek(f[0],f[1])));
+function load(){stop();answers={};const q={op,off:off.map(e=>e.slice())};if(op!=='comp')q.s=s;if(op==='path')q.t=t;
+  T=build(q);T.keyed=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);
+  document.querySelectorAll('[data-op]').forEach(b=>{const on=b.dataset.op===op;b.setAttribute('aria-pressed',on);if(on)$('opt').scrollLeft=b.offsetLeft-$('opt').offsetLeft-20});
+  $('ps').hidden=op==='comp';$('pt').hidden=op!=='path';$('sl').textContent=op==='path'?'จาก s =':'จุดต้นทาง s =';$('vs').value=s;$('vt').value=t;
+  $('hint').textContent=(op==='comp'?'':op==='path'?'กดจุดยอดเพื่อเลือก t ':'กดจุดยอดเพื่อเลือก s ')+'กดเส้นเพื่อปิดหรือเปิด';
+  $('shut').setAttribute('aria-pressed',same(off,CLOSED));$('reset').disabled=!off.length&&s===0&&t===8;
+  showCode();cur=0;const f=document.activeElement?.dataset?.e;for(const e of els.values())e.remove();els.clear();
+  keep();size();show(0);if(f)els.get('h'+f)?.focus({preventScroll:true})}
+$('vs').innerHTML=$('vt').innerHTML=GRAPH.at.map((_,v)=>`<option>${v}</option>`).join('');
+$('opt').onclick=e=>{const b=e.target.closest('[data-op]');if(b){op=b.dataset.op;load()}};
+$('vs').onchange=e=>{s=+e.target.value;load()};$('vt').onchange=e=>{t=+e.target.value;load()};
+$('shut').onclick=()=>{off=same(off,CLOSED)?[]:CLOSED.map(e=>e.slice());load()};
+$('reset').onclick=()=>{off=[];s=0;t=8;load()};
+const flip=k=>{off=off.some(e=>ek(...e)===k)?off.filter(e=>ek(...e)!==k):[...off,k.split('-').map(Number)];load()};
+svg.addEventListener('click',e=>{const d=e.target.dataset;if(d.e)flip(d.e);else if(d.v){if(op==='path')t=+d.v;else s=+d.v;load()}});
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keyed.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{if(e.target.dataset.go){op=e.target.dataset.go;load();return $('next').focus()}const a=e.target.dataset.a;if(!a)return;answers[cur]=+a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size();show(0)};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  if(e.target.dataset?.e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(e.target.dataset.e)}if(e.key===' ')return}
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size();show(0)}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>

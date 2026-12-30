@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Binary Search Tree ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนการค้นหาข้อมูลแบบไบนารีทรี (Binary Search Tree, BST) แบบ interactive. Students step forward and back through BST search, minimum and maximum, successor, insert, the three delete cases and how insertion order changes tree height, on their own numbers, while the inorder row stays sorted above the tree and the running line of Python is highlighted. Navy, sky blue and yellow theme with light and dark modes, variables, call stack and a quiz. A binary tree data structure visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#school{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#eeca2b}#eye{height:46px;width:auto;aspect-ratio:92/52;flex:none}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap;flex:none}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#ops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px 0;background:var(--side)}
+#opt{display:flex;gap:4px;overflow-x:auto;padding:3px;margin:-3px}
+#opt button{flex:none;padding:0 12px}
+#opt .en,#acts .en{display:block;font-size:12px;font-weight:500;line-height:13px}
+button:has(>.en){line-height:18px}
+.par{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}.par label{display:flex;gap:6px;align-items:center;font-weight:600}.par[hidden]{display:none}
+.par input{width:60px;text-align:center;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;font-weight:600}
+.par select{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;padding:0 6px}
+#err.info{color:var(--Li)}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(370px,30vw,460px));min-height:0}
+ #code div{width:auto}#code div>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--n)*1ch);text-indent:calc(var(--n)*-1ch)}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:1/-1;grid-row:2}#eye{height:34px}#school{justify-self:end}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+[hidden]{display:none!important}
+#ord{font-weight:600;font-size:15px}
+#ops .par{gap:4px 6px}#ops button{padding:0 10px}@media(min-width:561px){#nums{gap:4px}.num input{width:37px}.num button{width:21px}#add input{width:96px}#data{gap:6px}#data>button{padding:0 10px}}
+#quiz button.plain{color:var(--Li);font-size:16px}
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.wire.old,.wire.nil{stroke-dasharray:6 6}.wire.nil{stroke:var(--Cl);stroke-width:3}.ax{font:600 16px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;fill:var(--soft)!important}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+/* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
+@media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1199px){header p span{display:none}header h1{font-size:20px}}
+@media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
+  <div><h1>6.5 การค้นหาข้อมูลแบบไบนารีทรี (Binary Search Tree)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 6 ทรีและการค้นหาข้อมูลแบบไบนารีทรี</span></p></div>
+  <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="ops" aria-label="การดำเนินการ">
+  <div id="opt"><button class="plain" type="button" data-op="search">6.5.2 ค้นหาคีย์ <span class="en">(Search)</span></button><button class="plain" type="button" data-op="min">6.5.2 คีย์ต่ำสุด สูงสุด <span class="en">(Min, Max)</span></button><button class="plain" type="button" data-op="succ">6.5.3 คีย์ถัดไป <span class="en">(Successor)</span></button><button class="plain" type="button" data-op="insert">6.5.4 การแทรก <span class="en">(Insertion)</span></button><button class="plain" type="button" data-op="delete">6.5.5 การลบ <span class="en">(Deletion)</span></button><button class="plain" type="button" data-op="build">6.5.6 ความสูงของทรี <span class="en">(Height)</span></button></div>
+  <div class="par" data-for="search succ insert delete"><label><span id="klab"></span><input id="pk" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+  <div class="par" data-for="min max"><label>หา <select id="ext"><option value="min">คีย์ต่ำสุด</option><option value="max">คีย์สูงสุด</option></select></label></div>
+  <div class="par" id="kase" data-for="delete"><button class="plain" type="button" data-case="0">1: ไม่มีลูก</button><button class="plain" type="button" data-case="1">2: ลูก 1 โหนด</button><button class="plain" type="button" data-case="2">3: ลูก 2 โหนด</button></div>
+  <div class="par" id="seq" data-for="build"><button class="plain" type="button" data-seq="1234567">1, 2, …, 7</button><button class="plain" type="button" data-seq="4261357">4, 2, 6, 1, 3, 5, 7</button><button class="plain" type="button" data-seq="mix">สลับลำดับเดิม</button></div>
+</section>
+<section id="data" aria-label="คีย์ในทรีตามลำดับที่แทรก">
+  <span id="ord">ลำดับที่แทรก</span>
+  <div id="nums"></div>
+  <form id="add"><input id="newnum" inputmode="numeric" autocomplete="off" placeholder="เช่น 75 8" aria-label="เพิ่มตัวเลข"><button class="blue">เพิ่ม</button></form>
+  <button class="plain" id="rand" type="button">สุ่ม</button>
+  <button class="plain" id="reset" type="button">ค่าเริ่มต้น</button>
+  <div id="err" role="alert"></div>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="แผนผัง BST และแถวอินออร์เดอร์"><svg id="live" aria-hidden="true"></svg><svg id="svg"></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="vars">ตัวแปร</button><button role="tab" data-t="stack">คอลสแตก (Call stack)</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="1">100%</option><option value=".85">85%</option><option value=".68" selected>68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: อัลกอริทึม 6.6 ถึง 6.10 (None ใน Python = NIL ในตำรา)
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const FN={
+tree_search:`def tree_search(T, k):
+    x = T.root
+    while x is not None and k != x.key:
+        if k < x.key:
+            x = x.left
+        else:
+            x = x.right
+    return x`,
+tree_minimum:`def tree_minimum(x):
+    while x.left is not None:
+        x = x.left
+    return x`,
+tree_maximum:`def tree_maximum(x):
+    while x.right is not None:
+        x = x.right
+    return x`,
+tree_successor:`def tree_successor(T, k):
+    s = None
+    x = T.root
+    while x is not None:
+        if k < x.key:
+            s = x  # ตัวเลือกที่ดีที่สุดตอนนี้
+            x = x.left
+        else:
+            x = x.right
+    return s`,
+tree_insert:`def tree_insert(T, z):
+    y = None  # โหนดแม่ของ x
+    x = T.root
+    while x is not None:
+        if z.key == x.key:
+            raise ValueError("duplicate key")
+        y = x
+        if z.key < x.key:
+            x = x.left
+        else:
+            x = x.right
+    if y is None:
+        T.root = z  # ทรีว่าง
+    elif z.key < y.key:
+        y.left = z
+    else:
+        y.right = z`,
+tree_delete:`def tree_delete(x, k):
+    if x is None:
+        raise KeyError("key not found")
+    if k < x.key:
+        x.left = tree_delete(x.left, k)
+    elif k > x.key:
+        x.right = tree_delete(x.right, k)
+    elif x.left is None:  # ไม่มีลูกด้านซ้าย
+        return x.right
+    elif x.right is None:  # มีเฉพาะลูกด้านซ้าย
+        return x.left
+    else:  # มีโหนดลูกสองโหนด
+        y = tree_minimum(x.right)  # คีย์ถัดไป
+        y.right = tree_delete(x.right, y.key)
+        y.left = x.left
+        return y
+    return x`,
+main:`T.root = tree_delete(T.root, k)`,
+build_bst:`def build_bst(keys):
+    T = Tree()
+    for k in keys:
+        tree_insert(T, Node(k))
+    return T`};
+const OPS={search:['tree_search'],min:['tree_minimum'],max:['tree_maximum'],succ:['tree_successor'],insert:['tree_insert'],
+  delete:['tree_delete','tree_minimum','main'],build:['tree_insert','build_bst']};
+function codeOf(op){const lines=[],at={};OPS[op].forEach((f,i)=>{if(i)lines.push('');at[f]=lines.length;lines.push(...FN[f].split('\n'))});return{lines,at}}
+
+const cmpK=(a,b)=>a-b;
+const safe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pk=k=>k==null?'None':String(k);
+const py=a=>'['+a.map(pk).join(', ')+']';
+const minHeight=n=>Math.ceil(Math.log2(n+1))-1; // ทฤษฎีบท 6.1
+
+/* q = {op, a: คีย์เรียงตามลำดับที่แทรก (ไม่มีคีย์ซ้ำ), k: คีย์ที่ค้นหา แทรก หรือลบ} */
+function build(q){
+  const{op,a}=q,k=q.k??null,nodes=[],steps=[],stack=[],code=codeOf(op),T={root:null},n0=a.length;
+  const mk=key=>{const n={id:nodes.length,key,left:null,right:null};nodes.push(n);return n};
+  if(op!=='build')a.forEach(key=>{const z=mk(key);if(!T.root){T.root=z;return}
+    for(let x=T.root;;){const s=cmpK(key,x.key)<0?'left':'right';if(!x[s]){x[s]=z;return}x=x[s]}});
+  // หนึ่งคีย์ต่อหนึ่งคอลัมน์ เรียงจากน้อยไปมาก จึงตรงกับลำดับการท่องแบบอินออร์เดอร์
+  const inTree=k!==null&&a.some(v=>!cmpK(v,k)),keys=[...a,...(k!==null&&!inTree?[k]:[])].sort(cmpK);
+  // sub = ทรีย่อยที่ยังต้องพิจารณา (null = ทั้งทรี), path = โหนดที่เดินผ่าน, mark = สีของโหนด, chip = คีย์ที่กำลังเดินลง
+  // F = ข้อมูลของการลบกรณีที่ 3: z = โหนดที่ลบ, y = คีย์ถัดไป, out = นำ y ออกแล้ว, linked = เชื่อม y.right แล้ว
+  let sub=null,path=new Set(),base={},chip=null,nil=null,F={},visits=0,l=0,res=null,err='';
+  const ids=n=>{const r=[],w=n=>{if(n){r.push(n.id);w(n.left);w(n.right)}};w(n);return r};
+  const tree=n=>n&&[n.key,tree(n.left),tree(n.right)],pre=n=>n?[n.key,...pre(n.left),...pre(n.right)]:[],height=n=>n?1+Math.max(height(n.left),height(n.right)):-1;
+  const view=()=>{const at=[],ed=[];
+    const edge=(p,c,old)=>ed.push([p.id,c.id,old?'old':path.has(c.id)&&path.has(p.id)?'on':'']);
+    const walk=(n,lv)=>{if(!n)return;at.push([n.id,lv]);const z=n===F.z&&F.out;
+      if(n.left){edge(n,n.left,z);walk(n.left,lv+1)}
+      if(n.right){edge(n,n.right,z);if(!(z&&n.right===F.y))walk(n.right,lv+1)}
+      if(z){const y=F.y;at.push([y.id,lv]);if(y.left)edge(y,y.left);if(y.right){edge(y,y.right,!F.linked);if(n.right===y)walk(y.right,lv+1)}}};
+    walk(T.root,0);return{at,ed}};
+  const isN=v=>v===null||typeof v==='object',show=v=>isN(v)?v?'โหนด '+pk(v.key):'None':pk(v);
+  const B=v=>isN(v)&&v?`โหนด <b>${safe(pk(v.key))}</b>`:`<b>${safe(pk(v))}</b>`;
+  const add=(fn,line,text,x={},mark={})=>{const v=stack.length?stack[stack.length-1].v:{},vars={},names={},w=view();
+    for(const n in v){vars[n]=show(v[n]);if(isN(v[n])&&v[n]&&w.at.some(e=>e[0]===v[n].id))(names[v[n].id]=names[v[n].id]||[]).push(n)}
+    steps.push({line:fn?code.at[fn]+line:0,text,key:false,...w,tree:tree(T.root),n:w.at.length,h:height(T.root),sub:sub&&sub.slice(),
+      mark:{...base,...mark},chip:chip&&{...chip},nil,visits,vars,names,stack:stack.map(f=>f.name),...x})};
+  const call=(name,args,v,f)=>{stack.push({name:`${name}(${args})`,v});const r=f(v);stack.pop();return r};
+  const short=v=>isN(v)?v?pk(v.key):'None':pk(v);
+  const tag=(p,o,r)=>`${p} ${o} ${r} ?`; // ป้ายสั้นบนแผนผัง
+  const LR=['ไปทางซ้าย','ไปทางขวา'];
+
+  const search=()=>call('tree_search','T, k',{k},v=>{const go=(...e)=>add('tree_search',...e);
+    let x=T.root,last=null;v.x=x;sub=ids(x);if(x)path.add(x.id);
+    go(2,x?`เริ่มที่โหนดราก x = ${B(x)}`:`ทรีว่าง x จึงเป็น <b>None</b>`,{key:true},x?{[x.id]:'L'}:{});
+    for(;;){
+      if(!x){nil=last&&last.id;go(3,`x เป็น <b>None</b> (NIL ในตำรา) ทรีย่อยที่เหลือว่าง ${B(k)} จึงไม่อยู่ในทรี`,{key:true});break}
+      visits++;const c=cmpK(k,x.key);
+      if(!c){chip=null;base={[x.id]:'G'};go(3,`k เท่ากับ x.key คือ ${B(k)} <b>พบคีย์แล้ว</b> จึงออกจาก while`,{key:true});break}
+      go(3,`x ไม่ใช่ None และ ${B(k)} ไม่เท่ากับ ${B(x.key)} จึงค้นหาต่อ`,{},{[x.id]:'C'});
+      go(4,`เปรียบเทียบ <b>${safe(pk(k))} &lt; ${safe(pk(x.key))}</b> เป็น <b>${c<0?'True':'False'}</b> `+(c<0?'คีย์ในทรีย่อยด้านขวามากกว่านี้ทั้งหมด จึงตัดทิ้งแล้วไปทางซ้าย':'คีย์ในทรีย่อยด้านซ้ายน้อยกว่านี้ทั้งหมด จึงตัดทิ้งแล้วไปทางขวา'),
+        {key:true,cmp:{n:x.id,t:tag(k,'<',x.key)},pick:c<0?0:1,ask:{q:`ค้นหา ${B(k)} ขณะนี้อยู่ที่ ${B(x)} ต้องไปทางใด`,o:LR}},{[x.id]:'C'});
+      last=x;x=c<0?x.left:x.right;v.x=x;l++;chip={lev:l};sub=ids(x);if(x)path.add(x.id);
+      go(c<0?5:7,x?`x = ${B(x)} เหลือที่ต้องค้นหาอีก ${sub.length} โหนด`:`x = <b>None</b> เพราะ ${B(last)} ไม่มีลูกด้าน${c<0?'ซ้าย':'ขวา'}`,{key:!!x},x?{[x.id]:'L'}:{})}
+    go(8,`return ${B(x)}`);res=x&&x.key});
+
+  const extreme=(x,s,own)=>{const f=s==='left'?'tree_minimum':'tree_maximum',th=s==='left'?'ซ้าย':'ขวา',less=s==='left'?'น้อย':'มาก';
+    return call(f,'x='+short(x),{x},v=>{path.add(x.id);sub=ids(x);
+      for(;;){visits++;const c=x[s];
+        if(!c){if(own){base={[x.id]:'G'}}add(f,2,`${B(x)} ไม่มีลูกด้าน${th} จึงเป็นคีย์${less}ที่สุดของทรีย่อย`,{key:own},{[x.id]:own?'G':'P'});break}
+        add(f,2,`${B(x)} มีลูกด้าน${th} ซึ่ง${less}กว่า จึงเดินต่อ`,{key:own&&visits===1},{[x.id]:'C'});
+        x=c;v.x=x;path.add(x.id);sub=ids(x);add(f,3,`x = ${B(x)}`,{key:true},{[x.id]:'L'})}
+      add(f,4,`return ${B(x)}`,{},{[x.id]:own?'G':'P'});return x})};
+
+  const successor=()=>call('tree_successor','T, k',{k},v=>{const go=(...e)=>add('tree_successor',...e);
+    let s=null,x=T.root,last=null;const keep=()=>s?{[s.id]:'P'}:{};
+    v.s=s;go(2,`s = <b>None</b> ยังไม่มีตัวเลือก`);
+    v.x=x;sub=ids(x);if(x)path.add(x.id);go(3,x?`เริ่มที่โหนดราก x = ${B(x)}`:`ทรีว่าง x จึงเป็น <b>None</b>`,{key:true},x?{[x.id]:'L'}:{});
+    for(;;){
+      if(!x){if(!inTree)nil=last&&last.id;go(4,`x เป็น <b>None</b> (NIL ในตำรา) จึงออกจาก while คำตอบคือ s = ${B(s)}`,{key:true},keep());break}
+      visits++;go(4,`x ไม่ใช่ None จึงทำต่อ`,{},{...keep(),[x.id]:'C'});
+      const c=cmpK(k,x.key);if(!c)chip=null;
+      go(5,`เปรียบเทียบ <b>${safe(pk(k))} &lt; ${safe(pk(x.key))}</b> เป็น <b>${c<0?'True':'False'}</b> `+(c<0?`${B(x)} มากกว่า k จึงอาจเป็นคีย์ถัดไป`:`คีย์นี้และทรีย่อยด้านซ้ายไม่เกิน k จึงตัดทิ้งแล้วไปทางขวา`),
+        {key:true,cmp:{n:x.id,t:tag(k,'<',x.key)},pick:c<0?0:1,ask:{q:`หาคีย์ถัดไปของ ${B(k)} ขณะนี้อยู่ที่ ${B(x)} ต้องทำอะไร`,o:['เก็บไว้ใน s แล้วไปทางซ้าย','ไปทางขวา']}},{...keep(),[x.id]:'C'});
+      if(c<0){const old=s;s=x;v.s=s;go(6,`เก็บ s = ${B(s)} `+(old?`แทน ${B(old)} เพราะใกล้ k กว่า`:'เป็นตัวเลือกแรก'),{key:true},keep())}
+      last=x;x=c<0?x.left:x.right;v.x=x;l++;chip={lev:l};sub=ids(x);if(x)path.add(x.id);
+      go(c<0?7:9,x?`x = ${B(x)} หาตัวเลือกที่${s?'ดีกว่า s':'มากกว่า k'} ในทรีย่อยนี้`:`x = <b>None</b> เพราะ ${B(last)} ไม่มีลูกด้าน${c<0?'ซ้าย':'ขวา'}`,{key:!!x},{...keep(),...(x?{[x.id]:'L'}:{})})}
+    if(s)base={[s.id]:'G'};go(10,`return ${B(s)}`);res=s&&s.key});
+
+  // own = การแทรกครั้งเดียว, false = เรียกจาก build_bst
+  const insert=(z,own)=>call('tree_insert','T, z',{'z.key':z.key},v=>{const go=(...e)=>add('tree_insert',...e),K=z.key;
+    let y=null,x=T.root;l=0;chip={lev:0,id:z.id};path=new Set();nil=null;
+    v.y=y;go(2,`y = <b>None</b> ใช้เก็บโหนดแม่ของ x`);
+    v.x=x;sub=ids(x);if(x)path.add(x.id);go(3,x?`เริ่มที่โหนดราก x = ${B(x)}`:`ทรีว่าง x จึงเป็น <b>None</b>`,{key:own},x?{[x.id]:'L'}:{});
+    for(;;){
+      if(!x){nil=y&&y.id;go(4,`x เป็น <b>None</b> พบตำแหน่งว่างแล้ว จึงออกจาก while`+(y?` โหนดแม่คือ y = ${B(y)}`:''),{key:own&&!!y});break}
+      visits++;go(4,`x ไม่ใช่ None จึงหาตำแหน่งต่อ`,{},{[x.id]:'C'});const c=cmpK(K,x.key);
+      if(!c){chip=null;base={[x.id]:'C'};go(5,`<b>${safe(pk(K))}</b> เท่ากับคีย์ของโหนดนี้ BST ไม่มีคีย์ซ้ำ`,{key:true});go(6,`แจ้งข้อผิดพลาด <b>duplicate key</b> และไม่แทรกโหนดใหม่`,{key:true});err='duplicate key';return}
+      go(5,`คีย์ไม่ซ้ำกับ ${B(x)}`,{},{[x.id]:'C'});
+      y=x;v.y=y;go(7,`y = ${B(y)} จำโหนดแม่ไว้ก่อนเดินต่อ`,{},{[x.id]:'C'});
+      go(8,`เปรียบเทียบ <b>${safe(pk(K))} &lt; ${safe(pk(x.key))}</b> เป็น <b>${c<0?'True':'False'}</b> จึงไปทาง${c<0?'ซ้าย':'ขวา'}`,
+        {key:true,cmp:{n:x.id,t:tag(K,'<',x.key)},pick:c<0?0:1,ask:own?{q:`แทรก ${B(K)} ขณะนี้อยู่ที่ ${B(x)} ต้องไปทางใด`,o:LR}:null},{[x.id]:'C'});
+      x=c<0?x.left:x.right;v.x=x;l++;chip={lev:l,id:z.id};sub=ids(x);if(x)path.add(x.id);
+      go(c<0?9:11,`x = ${B(x)}`+(x?'':` เพราะ ${B(y)} ไม่มีลูกด้าน${c<0?'ซ้าย':'ขวา'}`),{key:own&&!!x},x?{[x.id]:'L'}:{})}
+    go(12,y?`y ไม่ใช่ None ทรีจึงไม่ว่าง`:`y เป็น <b>None</b> แปลว่าทรีว่าง`);
+    const c=y?cmpK(K,y.key):0;
+    if(y)go(14,`<b>${safe(pk(K))} &lt; ${safe(pk(y.key))}</b> เป็น <b>${c<0?'True':'False'}</b> จึงเป็นลูกด้าน${c<0?'ซ้าย':'ขวา'}`);
+    if(!y)T.root=z;else if(c<0)y.left=z;else y.right=z;
+    chip=null;nil=null;sub=null;path.add(z.id);
+    go(!y?13:c<0?15:17,y?`เชื่อม ${B(z)} เป็นลูกด้าน${c<0?'ซ้าย':'ขวา'}ของ ${B(y)} โหนดใหม่เป็นใบเสมอ จึงปรับตัวชี้เพียงตัวเดียว`:`${B(z)} เป็นโหนดราก`,{key:true},{[z.id]:'G'});if(own)base={[z.id]:'G'}});
+
+  // set = นำค่าที่คืนไปปรับตัวชี้ในระดับก่อนหน้า, inner = การเรียกจากบรรทัดที่ 14 เพื่อนำ y ออก
+  const del=(x,K,set,inner)=>call('tree_delete',`x=${short(x)}, k=${short(K)}`,{x,k:K},v=>{const go=(...e)=>add('tree_delete',...e);
+    const lv=l;sub=ids(x);if(x)path.add(x.id);if(!inner)chip={lev:lv};
+    if(!x){go(2,`x เป็น <b>None</b> แปลว่าไม่มี ${B(K)} ในทรี`,{key:true});go(3,`แจ้งข้อผิดพลาด <b>key not found</b> ทรีไม่เปลี่ยน`,{key:true});err='key not found';return false}
+    const c=cmpK(K,x.key),hot=inner&&!c?{}:{[x.id]:'C'};if(!c&&!inner){chip=null}
+    go(2,`x = ${B(x)} ไม่ใช่ None จึงทำต่อ`,{},hot);
+    const ask={q:`ลบ ${B(K)} ขณะนี้อยู่ที่ ${B(x)} ต้องไปทางใด`,o:LR};
+    go(4,`<b>${safe(pk(K))} &lt; ${safe(pk(x.key))}</b> เป็น <b>${c<0?'True':'False'}</b>`+(c<0?' จึงลบในทรีย่อยด้านซ้าย':''),c<0?{key:true,cmp:{n:x.id,t:tag(K,'<',x.key)},pick:0,ask:inner?null:ask}:{},hot);
+    if(c>0)go(6,`<b>${safe(pk(K))} &gt; ${safe(pk(x.key))}</b> เป็น <b>True</b> จึงลบในทรีย่อยด้านขวา`,{key:true,cmp:{n:x.id,t:tag(K,'>',x.key)},pick:1,ask:inner?null:ask},hot);
+    if(c){const s=c<0?'left':'right';
+      go(c<0?5:7,`เรียก tree_delete กับ x.${s} แล้วจะนำค่าที่คืนมาเก็บใน x.${s}`,{},hot);
+      l=lv+1;const ok=del(x[s],K,n=>{x[s]=n},inner);if(!ok)return false;l=lv;set(x);
+      go(17,`return ${B(x)} ให้ระดับก่อนหน้าใช้ปรับตัวชี้ (โหนดเดิม ตัวชี้จึงไม่เปลี่ยน)`);return true}
+    go(6,`<b>${safe(pk(K))} &gt; ${safe(pk(x.key))}</b> เป็น <b>False</b> คีย์เท่ากัน จึงพบโหนดที่ต้องลบ`,{},inner?{}:{[x.id]:'R'});
+    if(!inner)base={[x.id]:'R'};
+    const kids=(x.left?1:0)+(x.right?1:0),end=(line,r)=>{set(r);sub=null;path=new Set();
+      if(inner)F.out=true;else base=r?{[r.id]:'G'}:{};
+      go(line,(r?`คืน ${B(r)} มาแทนที่ ${B(x)}`:`คืน <b>None</b> ตัวชี้ที่เคยชี้มายัง ${B(x)} จึงเป็น None`)+(inner?` นำ y ออกจากทรีย่อยด้านขวาแล้ว`:` ${B(x)} หลุดออกจากทรีแล้ว`),{key:true});return true};
+    const which=['<b>กรณีที่ 1</b> ไม่มีโหนดลูก','<b>กรณีที่ 2</b> มีโหนดลูกหนึ่งโหนด','<b>กรณีที่ 3</b> มีโหนดลูกสองโหนด'][kids];
+    go(8,inner?`พบ y = ${B(x)} ซึ่งไม่มีลูกด้านซ้ายเสมอ การนำ y ออกจึงเป็นกรณีที่ ${kids+1}`:`พบ ${B(x)} แล้ว ${which} `+(x.left?'x.left ไม่ใช่ None จึงตรวจเงื่อนไขต่อไป':'x.left เป็น None'),
+      {key:!inner,pick:kids,ask:inner?null:{q:`พบ ${B(x)} ที่ต้องลบแล้ว การลบนี้เป็นกรณีใด`,o:['1: ไม่มีโหนดลูก','2: มีลูกหนึ่งโหนด','3: มีลูกสองโหนด']}});
+    if(!x.left)return end(9,x.right);
+    go(10,x.right?`x.right ไม่ใช่ None จึงมีโหนดลูกทั้งสองด้าน`:`x.right เป็น None จึงมีเฉพาะลูกด้านซ้าย`);
+    if(!x.right)return end(11,x.left);
+    go(13,`หา y ที่จะมาแทน ${B(x)} คือคีย์ถัดไป ซึ่งเป็นคีย์น้อยสุดในทรีย่อยด้านขวา`,{key:true});
+    const y=extreme(x.right,'left',false);v.y=y;F={z:x,y};base={[x.id]:'R',[y.id]:'P'};
+    go(14,`y = ${B(y)} นำ y ออกจากทรีย่อยด้านขวาก่อน โดยเรียก tree_delete ซ้ำ`,{key:true});
+    l=lv+1;del(x.right,y.key,n=>{y.right=n;F.linked=true},true);l=lv;sub=null;
+    y.left=x.left;go(15,`y.right ชี้ไปที่ทรีย่อยด้านขวาแล้ว ต่อไป y.left = ${B(x.left)} เชื่อมกับทรีย่อยด้านซ้าย`,{key:true});
+    set(y);F={};base={[y.id]:'G'};go(16,`คืน ${B(y)} มาแทนที่ ${B(x)} โดยย้ายโหนด ไม่ได้คัดลอกคีย์`,{key:true});return true});
+
+  const start=(t,x)=>add('',0,t,{key:true,...x}),done=t=>{add('',0,t,{key:true,done:1})};
+  const seen=()=>`ตรวจ ${visits} โหนดจาก ${n0} โหนด`,tall=()=>T.root?`ความสูง ${height(T.root)}`:'ทรีว่าง';
+  if(op==='search'){chip={lev:0};start(`BST มี ${n0} โหนด กด Next เพื่อค้นหา k = ${B(k)}`);search();
+    done(res!==null?`พบ ${B(k)} แล้ว ${seen()}`:`ไม่พบ ${B(k)} จึงคืนค่า <b>None</b> (NIL ในตำรา) ${seen()}`)}
+  else if(op==='min'||op==='max'){const s=op==='min'?'left':'right',w=op==='min'?'ต่ำสุด':'สูงสุด';
+    start(`BST มี ${n0} โหนด กด Next เพื่อหาคีย์${w} โดยไม่ต้องเปรียบเทียบคีย์เลย`);
+    res=extreme(T.root,s,true).key;sub=null;done(`คีย์${w}คือ ${B(res)} เดินตามลูกด้าน${op==='min'?'ซ้าย':'ขวา'}จนสุด ${seen()}`)}
+  else if(op==='succ'){chip={lev:0};start(`กด Next เพื่อหาคีย์ถัดไปของ k = ${B(k)} คือคีย์น้อยสุดที่มากกว่า k`+(inTree?'':' (k ไม่จำเป็นต้องอยู่ในทรี)'));successor();if(inTree)chip=null;
+    done(res!==null?`คีย์ถัดไปของ ${B(k)} คือ ${B(res)} ซึ่งอยู่ถัดไปทางขวาในแถวอินออร์เดอร์ ${seen()}`:`ไม่มีคีย์ใดมากกว่า ${B(k)} จึงคืนค่า <b>None</b> (NIL ในตำรา) ${seen()}`)}
+  else if(op==='insert'){const z=mk(k),h=height(T.root);chip={lev:0,id:z.id};start(`BST มี ${n0} โหนด กด Next เพื่อแทรก z.key = ${B(k)}`);insert(z,true);
+    done(err?`แทรกไม่ได้ โปรแกรมแจ้ง <b>duplicate key</b> เพราะมี ${B(k)} อยู่แล้ว`:`แทรก ${B(k)} เสร็จแล้ว ${tall()} ${n0&&height(T.root)>h?`(เดิม ${h}) `:''}แถวอินออร์เดอร์ยังเรียงจากน้อยไปมาก`)}
+  else if(op==='delete'){chip={lev:0};start(`BST มี ${n0} โหนด กด Next เพื่อลบ k = ${B(k)}`);const h=height(T.root);
+    add('main',1,`เริ่มลบจากโหนดราก แล้วใช้โหนดที่คืนมาเป็นโหนดรากของทรี`,{vars:{k:pk(k)}});del(T.root,k,n=>{T.root=n},false);
+    if(err)chip=null;sub=null;
+    done(err?`ลบไม่ได้ โปรแกรมแจ้ง <b>key not found</b> เพราะไม่มี ${B(k)} ในทรี`:`ลบ ${B(k)} เสร็จแล้ว ${tall()} ${T.root&&height(T.root)<h?`(เดิม ${h}) `:''}แถวอินออร์เดอร์ยังเรียงจากน้อยไปมาก`)}
+  else{start(`กด Next เพื่อแทรก ${n0} คีย์ทีละตัวตามลำดับ ลงในทรีว่าง`);
+    call('build_bst','keys',{},v=>{const go=(...e)=>add('build_bst',...e);go(2,`สร้างทรีว่าง`);
+      a.forEach((key,i)=>{v.k=key;const z=mk(key);l=0;sub=null;path=new Set();chip={lev:0,id:z.id};
+        go(3,`คีย์ลำดับที่ ${i+1} จาก ${n0} คือ ${B(key)}`,{key:true});go(4,`เรียก tree_insert เพื่อแทรก ${B(key)}`);insert(z,false);path=new Set();sub=null});
+      go(3,`แทรกครบทุกคีย์แล้ว`);go(5,`return T`)});
+    const h=height(T.root),m=minHeight(n0);done(n0?`ได้ BST ${n0} โหนด ความสูง <b>${h}</b> ส่วนความสูงน้อยที่สุดที่เป็นไปได้คือ <b>${m}</b> `+(h===m?'ทรีนี้จึงเตี้ยที่สุดแล้ว':h===n0-1?'ทรีนี้เป็นสกิวด์ทรี ต้องค้นหาทีละโหนดเหมือนลิงก์ลิสต์':'ลองเปลี่ยนลำดับที่แทรกแล้วเทียบความสูง'):'ทรีว่าง')}
+  const out=pre(T.root);if(err)res=err;else if(/insert|delete|build/.test(op))res=out;
+  const col=key=>keys.findIndex(v=>!cmpK(v,key));
+  return{q,steps,code,res,pre:out,err,h:height(T.root),keys,inTree,kcol:k===null?-1:col(k),nodes:nodes.map(n=>({key:n.key,col:col(n.key)}))}
+}
+const NUMS=[50,30,70,20,40,60,80,10,45,55,90]; // ทรีสมมาตร มีครบทั้ง 3 กรณีของการลบ
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const KS={search:45,succ:50,insert:65,delete:50}; // คีย์เริ่มต้นของแต่ละปุ่ม
+const MAX=16;
+let op='search',nums=NUMS.slice(),ks={...KS};
+let save={};try{save=JSON.parse(localStorage.getItem('bst-v1'))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.nums)save={...save,...hot};
+const okNum=v=>Number.isInteger(v)&&v>=0&&v<=999;
+{ // รุ่นก่อนเก็บไว้ใน lists และเคยมีชุดตัวเลขเดียวกับ Merge Sort ซึ่งเลิกใช้แล้ว
+  const a=save.nums??save.lists?.num,k=save.nums?save.ks:save.ks?.num;
+  if(Array.isArray(a)&&a.length<=MAX&&a.every(okNum)&&new Set(a).size===a.length&&(save.nums||String(a)!=='310,285,179,652,352,423,861,254,450,520,900')){nums=a.slice();for(const o in ks)if(okNum(k?.[o]))ks[o]=k[o]}}
+if(OPS[save.op])op=save.op;
+let T,cur=0,timer=0,playing=false,tab='vars',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({nums,op,ks,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem('bst-v1',JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+
+/* ---------- โค้ด Python ---------- */
+const esc=safe;
+const paint=s=>s.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|elif|else|return|for|in|while|and|is|not|raise|None)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^(tree_\w+|build_bst|Tree|Node|ValueError|KeyError)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>$('code').innerHTML=T.code.lines.map((l,i)=>`<div><i>${i+1}</i><span style="--n:${l.search(/\S|$/)+4}">${paint(l)||' '}</span></div>`).join('');
+
+/* ---------- วาดแผนผัง ---------- */
+// แต่ละคีย์มีคอลัมน์ของตัวเอง เรียงจากน้อยไปมาก svg#live = แถวอินออร์เดอร์ ตรึงไว้บนสุด, svg#svg = ทรี จึงตรงกันในแนวตั้ง
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['back','lines','cells','top']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+layers.live=document.createElementNS(NS,'g');live.append(layers.live);
+const GUT=104,LV=86,D=54,TOP=72,LH=106,AY=36;let P=60,W=640,AX=0;
+const CX=c=>AX+GUT+c*P+P/2,NY=l=>TOP+l*LV;
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const s=T.steps[cur],want=new Map();
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const cell=(layer,key,cx,cy,w,h,k,cls)=>want.set(key,{layer,tag:'cell',pos:[cx-w/2,cy-h/2],val:pk(k),cls,cw:w,ch:h});
+  const pill=(key,x,y,t,cls)=>{const w=t.length*12.7+18,h=w/2+4;want.set(key,{layer:'top',tag:'pill',pos:[Math.min(Math.max(x,h),W-h),y],val:t,cls:'pill '+cls,w})};
+  const lev=new Map(s.at),nd=T.nodes,tone=i=>s.mark[i]||(!s.sub||s.sub.includes(i)?'L dim':'N dim'),chipKey=s.chip?.id??'k';
+  // แถวอินออร์เดอร์
+  put('live','lt','text',{class:'ax',x:AX+8,y:AY+18},'อินออร์เดอร์');put('live','lt2','text',{class:'ax',x:AX+8,y:AY+37},'(Inorder)');
+  T.keys.forEach((k,c)=>put('live','le'+c,'rect',{class:'slot',x:CX(c)-P/2+4,y:AY,width:P-8,height:42,rx:6}));
+  for(const[i]of s.at)cell('live','L'+i,CX(nd[i].col),AY+21,P-8,42,nd[i].key,tone(i));
+  if(T.kcol>=0&&!s.at.some(([i])=>nd[i].col===T.kcol)&&!(T.q.op==='delete'&&T.inTree))cell('live','Lk',CX(T.kcol),AY+21,P-8,42,T.keys[T.kcol],'R dim');
+  if(T.kcol>=0)put('live','lk','text',{class:'piv',x:CX(T.kcol),y:AY-12},T.q.op==='insert'?'z.key':'k');
+  if(s.sub?.length){const c=s.sub.filter(i=>lev.has(i)).map(i=>nd[i].col),a=Math.min(...c),b=Math.max(...c);
+    if(c.length)put('live','lf','rect',{class:'frame act',x:CX(a)-P/2,y:AY-6,width:(b-a+1)*P,height:54,rx:9})}
+  // ระดับ เส้นเชื่อม และโหนด
+  const deep=Math.max(0,...s.at.map(e=>e[1]),s.chip?s.chip.lev:0);
+  for(let i=0;i<=deep;i++)put('back','v'+i,'text',{class:'ax',x:AX+8,y:NY(i)+6},'ระดับ '+i);
+  for(const[p,c,cls]of s.ed)put('back',`w${p}-${c}`,'line',{class:cls==='on'?'wire on':cls==='old'?'wire old':'wire',x1:CX(nd[p].col),y1:NY(lev.get(p)),x2:CX(nd[c].col),y2:NY(lev.get(c))});
+  for(const[i,l]of s.at)cell('cells','c'+i,CX(nd[i].col),NY(l),D,D,nd[i].key,tone(i));
+  if(s.chip&&T.kcol>=0||s.chip?.id!=null){const c=s.chip.id!=null?nd[s.chip.id].col:T.kcol,y=NY(s.chip.lev);
+    if(s.nil!=null)put('back','nil','line',{class:'wire nil',x1:CX(nd[s.nil].col),y1:NY(lev.get(s.nil)),x2:CX(c),y2:y});
+    cell('cells','c'+chipKey,CX(c),y,D,D,T.keys[c],'R');
+    put('cells','klb','text',{class:'ptr side',x:CX(c),y:y+D/2+19},s.nil!=null?'x = None':s.chip.id!=null?'z':'k');
+    if(s.cmp){const x=CX(nd[s.cmp.n].col);put('lines','q'+cur,'path',{class:'cmp draw',pathLength:1,d:`M${CX(c)} ${y}L${x} ${y}`});pill('qq'+cur,(CX(c)+x)/2,y-D/2-21,s.cmp.t,'q')}}
+  else if(s.cmp)pill('qq'+cur,CX(nd[s.cmp.n].col),NY(lev.get(s.cmp.n))-D/2-21,s.cmp.t,'q');
+  for(const i in s.names)if(lev.has(+i))put('cells','n'+i,'text',{class:'ptr side',x:CX(nd[i].col),y:NY(lev.get(+i))+D/2+19},s.names[i].filter(n=>n!=='z.key').join(' = '));
+  if(!s.at.length&&!s.chip)put('back','none','text',{class:'key',x:W/2,y:TOP+8},'ทรีว่าง');
+  const O=T.q.op,key=[...(O==='build'?[]:O==='delete'?[['R','โหนดที่ต้องลบ'],['P','คีย์ถัดไป y ที่จะมาแทน']]:O==='insert'?[['R','โหนดใหม่ z']]:O==='min'||O==='max'?[]:[['R','คีย์ k']]),
+    ...(O==='succ'?[['P','ตัวเลือก s']]:[]),['C','x ที่กำลังตรวจ'],['L dim','ทรีย่อยที่ยังพิจารณา'],['N dim','ตัดทิ้งแล้ว'],['G',O==='insert'||O==='build'?'โหนดที่เพิ่งแทรก':O==='delete'?'โหนดที่มาแทน':'คำตอบ']];
+  $('lg').innerHTML=key.map(([c,t])=>`<span><svg width="16" height="16"><g class="cell ${c}"><rect x="1" y="1" width="14" height="14" rx="7"/></g></svg>${t}</span>`).join('');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  for(const[k,e]of els)if(!want.has(k)||want.get(k).tag!==e._tag){els.delete(k);e.remove()}
+  for(const[k,w]of want){let e=els.get(k);const fresh=!e;
+    if(w.tag==='cell'||w.tag==='pill'){
+      if(fresh){e=mk('g',{});e.append(mk('rect',{rx:w.tag==='pill'?11:w.layer==='cells'?D/2:6}),mk('text',{}))}
+      const[r,t]=e.children,isC=w.tag==='cell',old=e._pos;
+      set(e,{class:isC?'cell '+w.cls:w.cls});
+      if(isC){set(r,{width:w.cw,height:w.ch});set(t,{x:w.cw/2,y:w.ch/2+1,style:`font-size:${Math.min(25,(w.cw-8)/1.83)}px`},w.val)}
+      else{const h=34;set(r,{width:w.w,height:h,x:-w.w/2,y:-h/2});set(t,{x:0,y:1,style:'font-size:20px'},w.val)}
+      e.style.transform=tr(w.pos);e._pos=w.pos;
+      if(!fresh&&dir&&dur&&isC&&old&&(old[0]!==w.pos[0]||old[1]!==w.pos[1]))e.animate([{transform:tr(old)},{transform:tr(w.pos)}],{duration:dur*1.2,easing:'ease-in-out'});
+    }else{if(fresh)e=mk(w.tag,{});
+      const mv=w.tag==='line'&&!fresh&&dir&&dur&&e._a&&['x1','y1','x2','y2'].some(n=>e._a[n]!==w.a[n]);
+      if(mv)glide(e,e._a,w.a,dur*1.2);else{e._go=0;set(e,w.a,w.text)}
+      e._a=w.a}
+    e._tag=w.tag;
+    if(fresh){els.set(k,e);layers[w.layer].append(e)}}
+  // เลื่อนจอตามจุดที่กำลังทำงาน
+  const st=$('stage'),hotId=+(Object.keys(s.mark).find(i=>/^[CL]$/.test(s.mark[i]))??Object.keys(s.mark).pop()??-1),l=s.chip?s.chip.lev:lev.get(hotId)??0,
+    c=lev.has(hotId)?nd[hotId].col:s.chip?.id!=null?nd[s.chip.id].col:T.kcol>=0?T.kcol:s.at.length?nd[s.at[0][0]].col:0;
+  if(!fit)st.scrollTo({top:s.done||!s.line?0:(LH+NY(l)+20)*Z-(st.clientHeight+LH*Z)/2,left:CX(c)*Z-st.clientWidth/2,behavior:dir&&dur?'smooth':'auto'});
+}
+// เส้นเชื่อมเคลื่อนไปพร้อมโหนด
+function glide(e,a,b,ms){const id=e._go=(e._go||0)+1+Math.random(),t0=performance.now();set(e,{class:b.class});
+  const f=t=>{if(e._go!==id)return;const p=Math.min(1,(t-t0)/ms),q=p<.5?2*p*p:1-2*(1-p)*(1-p);for(const n of['x1','y1','x2','y2'])e.setAttribute(n,p===1?b[n]:a[n]+(b[n]-a[n])*q);if(p<1)requestAnimationFrame(f)};
+  for(const n of['x1','y1','x2','y2'])e.setAttribute(n,a[n]);requestAnimationFrame(f)}
+function size(){
+  const st=$('stage'),w=st.clientWidth,zv=$('zoom').value,n=Math.max(1,T.keys.length);fit=zv==='fit';const base=fit?.68:+zv;
+  P=Math.min(92,Math.max(60,Math.floor((w/base-GUT-8)/n)));
+  W=Math.max(600,Math.floor(w/base)-1,GUT+n*P+8);if(fit)W=Math.max(600,GUT+n*P+8);AX=(W-GUT-n*P-8)/2;
+  const H=TOP+Math.max(0,...T.steps.map(s=>Math.max(s.chip?s.chip.lev:0,...s.at.map(e=>e[1]))))*LV+66;
+  Z=fit?Math.min(1,w/W,st.clientHeight/(H+LH+4)):base;
+  for(const[e,h]of[[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  st.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keyed;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null); // aim = ตำแหน่งที่โค้ดกำลังเลื่อนไป ใช้เมื่อกด Next เร็ว
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  draw(dir,calm.matches?0:Math.min(480,step()*.6));
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${'LRG'[i]})">${o}</button>`).join('')
+    :s.done&&!T.err&&/insert|delete/.test(op)&&T.pre.length<=MAX?'<button type="button" class="plain" data-go="1">ใช้ทรีนี้ต่อ</button>':'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+  info();
+}
+function info(){
+  const s=T.steps[cur];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane');
+  if(tab==='vars')p.innerHTML='<dl>'+Object.entries(s.vars).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')+(op==='delete'?'':`<dt>ตรวจแล้ว</dt><dd>${s.visits} โหนด</dd>`)
+    +`<dt>จำนวนโหนด n</dt><dd>${s.n}</dd><dt>ความสูง h</dt><dd>${s.n?`${s.h} (น้อยที่สุดที่เป็นไปได้ ${minHeight(s.n)})`:'ทรีว่าง'}</dd></dl>`;
+  else p.innerHTML=s.stack.length?'<ol>'+s.stack.map(f=>`<li>${esc(f)}</li>`).join('')+'</ol>':'ยังไม่มีฟังก์ชันที่กำลังทำงาน';
+  p.scrollTop=tab==='vars'?0:p.scrollHeight}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+const lo=()=>op==='min'||op==='max'?1:0,needK=()=>op in KS;
+let kinds=[]; // kinds[i] = จำนวนโหนดลูกของคีย์ลำดับที่ i
+function load(){stop();answers={};  
+  if(nums.length<lo()){nums=NUMS.slice();err('คีย์ต่ำสุดและสูงสุดใช้กับทรีว่างไม่ได้ จึงคืนข้อมูลเริ่มต้นให้',1)}
+  const k=ks[op],a=nums;T=build(needK()?{op,a:a.slice(),k}:{op,a:a.slice()});T.keyed=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);
+  document.querySelectorAll('[data-op]').forEach(b=>{const on=b.dataset.op===(op==='max'?'min':op);b.setAttribute('aria-pressed',on);if(on)$('opt').scrollLeft=b.offsetLeft-$('opt').offsetLeft-20});
+  document.querySelectorAll('.par').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(op));
+  $('klab').textContent={search:'ค้นหา k =',succ:'คีย์ k =',insert:'แทรก z.key =',delete:'ลบ k ='}[op]||'';
+  $('ext').value=op==='max'?'max':'min';
+  if(needK())$('pk').value=k;
+  if(op==='delete'){kinds=a.map((_,i)=>T.steps[0].ed.filter(e=>e[0]===i).length);const at=a.indexOf(k);
+    document.querySelectorAll('[data-case]').forEach(b=>{b.disabled=!kinds.includes(+b.dataset.case);b.setAttribute('aria-pressed',at>=0&&kinds[at]===+b.dataset.case)})}
+  showCode();cur=0;for(const e of els.values())e.remove();els.clear();
+  $('nums').innerHTML=a.map((v,i)=>`<span class="num"><input id="n${i}" inputmode="numeric" maxlength="3" value="${v}" aria-label="คีย์ที่แทรกลำดับที่ ${i+1}" autocomplete="off"><button type="button" data-x="${i}" aria-label="ลบ ${v} ออกจากข้อมูล" ${a.length<=lo()?'disabled':''}>×</button></span>`).join('');
+  keep();size();show(0)}
+// หลังข้อมูลเปลี่ยน ให้คีย์ที่จะค้นหา แทรก หรือลบ ยังใช้เป็นตัวอย่างได้
+function fixK(){const a=nums;if(!a.length)return;
+  if(!a.includes(ks.search))ks.search=a[a.length-1];if(!a.includes(ks.delete))ks.delete=a[0];
+  const top=Math.max(...a);if(ks.succ>=top)ks.succ=a.length>1?Math.max(...a.filter(v=>v<top)):a[0];
+  if(a.includes(ks.insert))ks.insert=[KS.insert,...Array(999).keys()].find(v=>!a.includes(v))}
+const err=(t,info)=>{$('err').textContent=t;$('err').className=info?'info':''};
+const BAD='กรอกได้เฉพาะจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)',dup=v=>`มี ${v} อยู่แล้ว BST ในตำราไม่มีคีย์ซ้ำ`;
+$('opt').onclick=e=>{const b=e.target.closest('[data-op]');if(b){err('');op=b.dataset.op;load()}};
+$('ext').onchange=e=>{err('');op=e.target.value;load()};
+$('pk').onchange=e=>{const v=e.target.value.trim();if(!/^\d{1,3}$/.test(v)){e.target.value=ks[op];return err(BAD)}err('');ks[op]=+v;load()};
+// กดกรณีเดิมซ้ำเพื่อดูโหนดถัดไปในกรณีเดียวกัน
+$('kase').onclick=e=>{const b=e.target.closest('[data-case]');if(!b)return;const a=nums,n=a.length,at=a.indexOf(ks.delete);
+  for(let j=1;j<=n;j++){const i=(at+j+n)%n;if(kinds[i]===+b.dataset.case){err('');ks.delete=a[i];return load()}}};
+$('seq').onclick=e=>{const d=e.target.dataset.seq;if(!d)return;err('');
+  if(d==='mix'){const a=nums;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+  else{nums=d.split('').map(Number)}fixK();load()};
+$('nums').onchange=e=>{const i=+e.target.id.slice(1),v=e.target.value.trim(),a=nums,back=t=>{e.target.value=a[i];err(t)};
+  if(!/^\d{1,3}$/.test(v))return back(BAD);if(a.some((x,j)=>j!==i&&x===+v))return back(dup(+v));
+  err('');a[i]=+v;fixK();load()};
+$('nums').onclick=e=>{const b=e.target.closest('[data-x]');if(b){err('');nums.splice(+b.dataset.x,1);fixK();load()}};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('newnum').value.split(/[\s,]+/).filter(Boolean),a=nums;
+  if(!t.length)return err('พิมพ์ตัวเลขที่ต้องการเพิ่มก่อน');
+  const bad=t.find(x=>!/^\d{1,3}$/.test(x));if(bad)return err(`เพิ่ม "${bad}" ไม่ได้ ${BAD}`);
+  const n=t.map(Number),d=n.find((v,i)=>a.includes(v)||n.indexOf(v)!==i);if(d!=null)return err(dup(d));
+  if(a.length+n.length>MAX)return err(`ใส่ได้ไม่เกิน ${MAX} ตัว ตอนนี้มี ${a.length} ตัว`);
+  err('');a.push(...n);$('newnum').value='';fixK();load()};
+$('rand').onclick=()=>{err('');const n=nums.length||NUMS.length,a=new Set();while(a.size<n)a.add(Math.floor(Math.random()*999)+1);nums=[...a];fixK();load()};
+$('reset').onclick=()=>{err('');nums=NUMS.slice();ks={...KS};load()};
+// แทรกตามลำดับพรีออร์เดอร์จะได้ทรีรูปเดิม จึงใช้เก็บทรีที่ได้
+function carry(){nums=T.pre.slice();fixK();load();err('ใช้ทรีที่ได้เป็นทรีเริ่มต้นแล้ว ลำดับที่แทรกเปลี่ยนเป็นลำดับพรีออร์เดอร์ (Preorder) ซึ่งให้ทรีรูปเดียวกัน',1);$('next').focus()}
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keyed.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{if(e.target.dataset.go)return carry();const a=e.target.dataset.a;if(!a)return;answers[cur]=+a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size()};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size()}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>

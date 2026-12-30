@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Linked List ทีละขั้นตอน</title>
+<meta name="claude:search" content="เว็บ animation สอนลิงก์ลิสต์ (Linked List) แบบ interactive. Students step through search, insert and delete in a singly linked list, a basic doubly linked list ending in NIL, a doubly linked list with a dummy node and a circular linked list, seeing every next and prev pointer change, head and tail updates, lost nodes when two lines are swapped, and round robin rotation, while the running line of Python is highlighted. Navy, sky blue and yellow theme with light and dark modes and a guess-the-next-move quiz. A linked list visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#fff;--side:#e3f0fb;--ink:#0d2140;--soft:#46597a;--line:#b9cde3;--panel:#fff;
+--navy:#0b2e6b;--sky:#6db3e8;--yellow:#ffd21f;
+--L:#1d63c9;--Lt:#dce9fb;--Li:#154c9d;--R:#7a35c0;--Rt:#eee2fa;--Ri:#5f2399;
+--C:#ff9a2e;--Cl:#d96500;--G:#1b7d46;--Gt:#d9f1e2;--Gi:#125f34;--on:#fff;
+--hl:#ffe165;--hlink:#1d1a00;--kw:#a3218e;--fn:#1d57b3;--st:#a34a08;--nu:#0d7350;--bad:#b3231b}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:#0a1628;--side:#10233f;--ink:#eaf2fc;--soft:#a9bdd8;--line:#33507a;--panel:#0c1b32;
+--navy:#0b2a5e;
+--L:#3d86ec;--Lt:#143258;--Li:#a5cbff;--R:#a063e6;--Rt:#34205a;--Ri:#dcbcff;
+--C:#ffa63f;--Cl:#ffa63f;--G:#2c9c5d;--Gt:#123d2a;--Gi:#93e6b5;
+--hl:#ffd21f;--kw:#f29be0;--fn:#8fc0ff;--st:#ffbd85;--nu:#86e0bb;--bad:#ff9c94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+
+#app{min-height:100%;display:flex;flex-direction:column}
+header{color:#fff;display:flex;align-items:center;gap:14px;padding:4px 16px;background:var(--navy);border-bottom:4px solid var(--yellow)}
+header img{height:60px;width:auto;flex:none}#school{margin-left:auto}
+h1{font:700 26px/1.15 "Chakra Petch","IBM Plex Sans Thai",sans-serif;margin:0}
+header p{margin:0;font-size:14px;color:#eeca2b}#eye{height:46px;width:auto;aspect-ratio:92/52;flex:none}
+header button{background:#fff;color:#0b2e6b;white-space:nowrap;flex:none}
+
+#data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px;background:var(--side)}
+#nums{display:flex;flex-wrap:wrap;gap:6px}
+.num{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:40px}
+.num input{width:44px;border:0;background:none;text-align:center;font-size:16px;font-weight:600;height:100%;padding:0}
+.num button{min-height:38px;width:26px;padding:0;background:none;color:var(--soft);font-weight:400;font-size:17px}
+.num button:hover{color:var(--bad)}
+#add{display:flex;gap:6px}
+#add input{width:112px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px;font-size:16px}
+.plain{background:var(--panel);border:1px solid var(--line)}
+.plain:hover,.plain[aria-pressed=true]{border-color:var(--L);color:var(--Li)}
+.plain[aria-pressed=true]{background:var(--Lt)}
+.blue{background:var(--L);color:#fff}
+#ops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 16px 0;background:var(--side)}
+#opt{display:flex;gap:4px;overflow-x:auto;padding:3px;margin:-3px}
+#opt button{flex:none;padding:0 12px}
+#err{flex-basis:100%;color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);flex:1}
+#left{display:flex;flex-direction:column;position:relative}
+#stage{height:52vh;min-height:320px;overflow:auto;position:relative;overscroll-behavior:auto}
+#stage svg{display:block;margin:0 auto}
+#stage.fit{overflow:hidden}
+#lg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 12px;font-size:14px}#lg:empty{display:none}#lg span{display:flex;align-items:center;gap:5px}
+#say{border-top:3px solid var(--sky);padding:8px 16px;font-size:18px;min-height:62px}
+#say b{font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+#say p{margin:0}
+#quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#quiz:empty{display:none}
+#quiz button{color:#fff;font-size:17px;min-height:44px}
+#fb{font-size:15px;font-weight:600}
+
+aside{background:var(--side);padding:12px;display:flex;flex-direction:column;gap:10px}
+#code{margin:0;background:var(--panel);border-radius:8px;padding:8px 0;overflow:auto;font-size:14px;line-height:1.55;flex:1;position:relative}
+#code div{display:flex;white-space:pre;padding-right:12px;width:max-content;min-width:100%}
+#code i{font-style:normal;color:var(--soft);width:38px;text-align:right;padding-right:12px;flex:none;user-select:none}
+#code .on{background:var(--hl);color:var(--hlink);font-weight:600}
+#code .on *{color:var(--hlink)}
+.co{color:var(--soft)}.kw{color:var(--kw)}.fn{color:var(--fn)}.st{color:var(--st)}.nu{color:var(--nu)}
+#info{background:var(--panel);border-radius:8px;height:216px;display:flex;flex-direction:column;flex:none}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border-radius:0;padding:0 12px;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+#pane{overflow:auto;padding:8px 12px;font-size:14px;flex:1}
+#pane dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+#pane dt{color:var(--soft)}#pane dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#pane ol{margin:0;padding-left:20px}#pane li:last-child{font-weight:600}
+
+footer{background:var(--navy);color:#fff;padding:5px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:sticky;bottom:0;z-index:3}
+#nav{display:flex;gap:6px}
+#nav button{background:#ffffff26;color:#fff;min-height:44px}
+#nav #prev,#nav #next{background:#fff;color:#0b2e6b}
+#nav #play{background:var(--yellow);color:#1d1a00;min-width:92px}
+#seek{flex:1 1 160px;accent-color:var(--yellow);height:32px;cursor:pointer}
+#count{white-space:nowrap;font-weight:600}
+footer label{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:40px}
+footer select{background:#fff;color:#0b2e6b;border:0;border-radius:6px;height:36px;padding:0 6px;font-size:16px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--yellow)}
+
+@media(min-width:980px){
+ #app{height:100dvh;min-height:600px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,clamp(370px,30vw,460px));min-height:0}
+ #code div{width:auto}#code div>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--n)*1ch);text-indent:calc(var(--n)*-1ch)}
+ #left,aside{min-height:0;height:100%}
+ #stage{flex:1;height:auto;min-height:0}
+}
+@media(max-width:979px){header p span{display:none}#nums{flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px}.num{flex:none}#stage{height:40vh;min-height:300px}#code{max-height:380px}}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 8px;padding:6px 12px}header img{height:42px}header>div{grid-column:1/-1;grid-row:2}#eye{height:34px}#school{justify-self:end}h1{font-size:18px}header p{font-size:13px;line-height:1.35}header button{min-height:36px}
+ #data{padding:6px 12px}#add{flex:1 1 150px}#add input{flex:1}
+ #nav{width:100%}#nav button{flex:1 1 auto;padding:0 8px;font-size:15px}#nav #play{min-width:0}
+ footer{padding:8px 12px;gap:4px 12px}#code{font-size:13px}
+}
+
+/* แผนผัง */
+svg text{font-family:"IBM Plex Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.cell rect{stroke-width:2;transition:fill .25s,stroke .25s}
+.cell text{font-weight:600;dominant-baseline:central;transition:fill .25s}
+.cell.N rect{fill:var(--panel);stroke:var(--ink)}
+.cell.L rect{fill:var(--L);stroke:var(--L)}.cell.R rect{fill:var(--R);stroke:var(--R)}
+.cell.G rect{fill:var(--G);stroke:var(--G)}
+.cell.L text,.cell.R text,.cell.G text{fill:var(--on)}
+.cell.C rect{fill:var(--C);stroke:var(--Cl)}.cell.C text{fill:#1d1000}
+.cell.N.dim rect{stroke:var(--line)}
+.cell.L.dim rect{fill:var(--Lt);stroke:var(--L)}.cell.R.dim rect{fill:var(--Rt)}.cell.G.dim rect{fill:var(--Gt);stroke:var(--G)}
+.cell.N.dim text{fill:var(--soft)}.cell.L.dim text{fill:var(--Li)}.cell.R.dim text{fill:var(--Ri)}.cell.G.dim text{fill:var(--Gi)}
+#stage svg#live{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.cell.P rect{fill:var(--navy);stroke:var(--navy)}.cell.P text{fill:#fff}
+:root[data-mode=dark] .cell.P rect{fill:#eaf2fc;stroke:#eaf2fc}:root[data-mode=dark] .cell.P text{fill:#0b2e6b}
+#say .gl{color:var(--Li)}#say .gr{color:var(--Ri)}
+.piv{font-size:20px;font-weight:600;fill:var(--Cl)!important}.side{paint-order:stroke;stroke:var(--bg);stroke-width:5}.lg{font:500 17px "IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important}
+.sw.L{fill:var(--Lt);stroke:var(--L)}.sw.R{fill:var(--R)}.sw.C{fill:var(--C);stroke:var(--Cl)}.sw.G{fill:var(--G)}.sw.G.dim{fill:var(--Gt);stroke:var(--G)}.sw.Y{fill:none;stroke:var(--yellow);stroke-width:4}:root:not([data-mode=dark]) .sw.Y{stroke:#f5bd00}.key{font:600 20px "IBM Plex Sans Thai",sans-serif!important}.key.lt,.note{text-anchor:start!important}.note{font:500 18px "IBM Plex Sans Thai",sans-serif!important;fill:var(--soft)!important}
+.ghost{font-size:22px;fill:var(--soft)!important;opacity:.6}.trail{fill:none;stroke:var(--soft);stroke-width:2}.trail.key1{stroke:var(--R);stroke-width:3;stroke-dasharray:7 5}.mt{fill:var(--soft)}.mk{fill:var(--R)}
+#pane table{border-collapse:collapse;width:100%;font-family:"IBM Plex Sans Thai",sans-serif}#pane th,#pane td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#pane th:first-child{text-align:left}#pane thead th{color:var(--soft);font-weight:500}#pane .me{background:var(--Lt)}#pane table~p{margin:6px 0 0;font-family:"IBM Plex Sans Thai",sans-serif}
+@media(min-width:980px) and (max-width:1500px){h1{font-size:20px}}
+.swap{fill:none;stroke:var(--G);stroke-width:4;stroke-linecap:round}.pill.sw rect{fill:var(--Gt);stroke:var(--G)}.pill.sw text{font-weight:600;fill:var(--Gi)}
+.slot{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.frame.act{stroke:var(--yellow);stroke-width:6}
+:root:not([data-mode=dark]) .frame.act{stroke:#f5bd00}
+.idx{font-size:16px;fill:var(--soft)!important}
+.ptr{font-size:19px;font-weight:600;fill:var(--Cl)!important}
+.wire{fill:none;stroke:var(--soft);stroke-width:2}.wire.on{stroke:var(--G);stroke-width:7}
+.move{fill:none;stroke:var(--G);stroke-width:2;opacity:.45}
+.move.new{stroke-width:4;opacity:1}
+.cmp{fill:none;stroke:var(--Cl);stroke-width:5;stroke-linecap:round}
+.draw{stroke-dasharray:1;animation:draw .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.midl{stroke:var(--Cl);stroke-width:3;stroke-dasharray:6 4}
+.pill rect{fill:var(--bg);stroke:var(--line)}.pill text{font-size:17px;dominant-baseline:central}
+.pill.q rect{fill:var(--C);stroke:var(--Cl)}.pill.q text{font-size:21px;font-weight:600;fill:#1d1000}
+.zone{stroke-width:4}.zt{font:600 19px "IBM Plex Sans Thai",sans-serif!important}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}*{transition:none!important}}
+
+/* ลิงก์ลิสต์ */
+#ops{justify-content:space-between}#acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#acts button{padding:0 12px}
+#kbox,#ybox{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}#pick{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto}#kbox[hidden],#ybox[hidden]{display:none}
+#k,#y{height:40px;border:2px solid var(--L);border-radius:6px;background:var(--panel);font-size:16px;font-weight:600}#k{width:60px;text-align:center}#y{padding:0 6px;max-width:190px}
+.nd .box{fill:var(--panel);stroke:var(--ink);stroke-width:2}.nd .ky{fill:var(--panel);stroke:var(--ink);stroke-width:2}.nd text{font-weight:600;dominant-baseline:central}
+.nd .ds{fill:var(--ink)}.nd .sl{stroke:var(--ink);stroke-width:2}.nd.pick{cursor:pointer}.nd.pick:hover .box{stroke:var(--L);stroke-width:4}
+.nd.R .ky{fill:var(--R)}.nd.P .ky{fill:var(--navy)}.nd.G .ky{fill:var(--G)}.nd.R text,.nd.P text,.nd.G text{fill:#fff}.nd.C .ky{fill:var(--C)}.nd.C text{fill:#1d1000}
+.nd.D .box,.nd.D .ky{fill:var(--side)}.nd.V .ky{fill:var(--side)}.nd.V text{fill:var(--soft)}
+.nd.X .box,.nd.X .ky{stroke:var(--bad);stroke-dasharray:6 4}.nd.X text{fill:var(--bad)}
+:root[data-mode=dark] .nd.P .ky{fill:#eaf2fc}:root[data-mode=dark] .nd.P text{fill:#0b2e6b}
+.pt{fill:none;stroke:var(--ink);stroke-width:2.2}.pt.hot{stroke:var(--R);stroke-width:4.5}.pt.off{stroke:var(--soft);stroke-dasharray:3 4}.pt.old{stroke:var(--soft);stroke-width:2.5;stroke-dasharray:8 6}.pt.lost{stroke:var(--bad);stroke-dasharray:6 4}
+.a1{fill:var(--ink)}.a2{fill:var(--R)}.a3{fill:var(--soft)}.a4{fill:var(--bad)}
+.lb{font-size:19px;font-weight:600}.lb.hot{fill:var(--Ri)!important}.loc{font-size:21px;font-weight:600;fill:var(--Cl)!important;text-anchor:end!important}
+.fx{font:600 21px "IBM Plex Mono","IBM Plex Sans Thai",sans-serif!important;text-anchor:start!important;white-space:pre}.fx.bad{fill:var(--bad)!important}.fx.s{fill:var(--soft)!important}
+.qb{fill:var(--C);stroke:var(--Cl);stroke-width:2}.qt{font-size:19px;font-weight:600;fill:#1d1000!important}#pane thead th{position:sticky;top:-8px;background:var(--panel)}
+.sw.P{fill:var(--navy)}:root[data-mode=dark] .sw.P{fill:#eaf2fc}.sw.X{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:3 2}
+#quiz .plain{color:var(--ink);font-size:16px}#pane small{color:var(--soft)}#pane .cmp4 :is(th,td){padding:4px 5px}#pane .cmp4 thead th{white-space:normal;vertical-align:bottom}#pane td.ch{color:var(--Ri);font-weight:600}
+@media(max-width:560px){#ops{padding:6px 12px 0}#acts button{padding:0 10px}#pick{margin-left:0}}
+@media(min-width:980px){#say{min-height:128px}}
+#opt .en,#acts .en{display:block;font-size:12px;font-weight:500;line-height:13px}button:has(>.en){line-height:18px}
+/* คอลัมน์โค้ดแคบ เพื่อให้ภาพกว้างขึ้น */
+@media(min-width:980px){#tabs button{padding:0 8px;font-size:14px;white-space:nowrap}#pane :is(th,td){padding-left:4px;padding-right:4px}#pane thead th{white-space:normal;vertical-align:bottom}}
+@media(min-width:980px) and (max-width:1199px){header p span{display:none}header h1{font-size:20px}}
+@media(min-width:980px) and (max-width:1499px){#code{font-size:13px}#pane{font-size:13px}#pane table,#pane th{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <svg id="eye" viewBox="4 24 92 52" role="img" aria-label="โลโก้เว็บคิดเป็นขั้น เห็นเป็นภาพ"><path d="M5 50Q50 0 95 50Q50 100 5 50Z" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#0b2e6b"/><rect x="34" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="45.25" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="45.25" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/><rect x="56.5" y="56.5" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="45.25" width="9.5" height="9.5" rx="1.6" fill="#fff"/><rect x="56.5" y="34" width="9.5" height="9.5" rx="1.6" fill="#ffd21f"/></svg>
+  <div><h1>4.6–4.7 ลิงก์ลิสต์ (Linked List)</h1><p>คต 231 โครงสร้างข้อมูลและขั้นตอนวิธีทางคอมพิวเตอร์ (CS 231)<span> · บทที่ 4 อาเรย์และลิงก์ลิสต์</span></p></div>
+  <img id="school" src="logo-school.png" alt="โรงเรียนนายเรืออากาศนวมินทกษัตริยาธิราช" width="75" height="60">
+  <img id="dept" src="logo-department.png" alt="ภาควิชาคอมพิวเตอร์และคณิตศาสตร์ Computer Science and Mathematics NKRAFA" width="100" height="60">
+  <button id="mode" type="button">โหมดมืด</button>
+</header>
+<section id="ops" aria-label="ชนิดของลิงก์ลิสต์และการดำเนินการ">
+  <div id="opt"><button class="plain" type="button" data-way="single">4.6 ทางเดียว <span class="en">(Singly)</span></button><button class="plain" type="button" data-way="basic">4.7 สองทาง <span class="en">(Doubly)</span></button><button class="plain" type="button" data-way="double">4.7 สองทาง มีดัมมีโหนด <span class="en">(Dummy Node)</span></button><button class="plain" type="button" data-way="circ">4.7 วงกลม <span class="en">(Circular)</span></button></div>
+  <div id="acts"><span id="opbtns" style="display:contents"></span></div>
+</section>
+<section id="data" aria-label="คีย์ในลิสต์ตามลำดับ">
+  <div id="nums"></div>
+  <form id="add"><input id="newnum" inputmode="numeric" autocomplete="off" placeholder="เช่น 45 60" aria-label="เพิ่มคีย์"><button class="blue">เพิ่ม</button></form>
+  <button class="plain" id="rand" type="button">สุ่ม</button>
+  <button class="plain" id="reset" type="button">ค่าเริ่มต้น</button>
+  <div id="pick"><label id="kbox"><span id="kl">k =</span> <input id="k" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="คีย์"></label><label id="ybox"><span id="yl">y =</span> <select id="y" aria-label="โหนดที่เลือก"></select></label></div>
+  <div id="err" role="alert"></div>
+</section>
+<main>
+  <section id="left">
+    <div id="stage" tabindex="0" aria-label="แผนผังลิงก์ลิสต์"><svg id="live" aria-hidden="true"></svg><svg id="svg"><defs><marker id="m1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="a1" d="M0 0L10 5L0 10z"/></marker><marker id="m2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path class="a2" d="M0 0L10 5L0 10z"/></marker><marker id="m3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="a3" d="M0 0L10 5L0 10z"/></marker><marker id="m4" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="a4" d="M0 0L10 5L0 10z"/></marker></defs></svg></div>
+    <div id="lg"></div>
+    <div id="say"><p id="text" aria-live="polite"></p><div id="quiz"></div><div id="fb"></div></div>
+  </section>
+  <aside>
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <div id="info">
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="ptrs">ตัวชี้ทุกโหนด</button><button role="tab" data-t="vars">ตัวแปร</button><button role="tab" data-t="time">เทียบเวลา</button>
+      </div>
+      <div id="pane" class="mono" role="tabpanel" tabindex="0"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="nav">
+    <button id="first" type="button" aria-label="กลับไปขั้นแรก" title="Home">|◀</button>
+    <button id="prev" type="button" title="ลูกศรซ้าย">Previous</button>
+    <button id="play" type="button" title="Space">เล่น</button>
+    <button id="next" type="button" title="ลูกศรขวา">Next</button>
+    <button id="last" type="button" aria-label="ไปขั้นสุดท้าย" title="End">▶|</button>
+  </div>
+  <input id="seek" type="range" min="0" value="0" aria-label="เลื่อนไปยังขั้นตอน">
+  <span id="count"></span>
+  <label>ความเร็ว <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+  <label>ขนาดภาพ <select id="zoom"><option value="auto" selected>อัตโนมัติ</option><option value="1">100%</option><option value=".85">85%</option><option value=".68">68%</option><option value="fit">ทั้งแผนผัง</option></select></label>
+  <label><input type="checkbox" id="fine"> ทีละบรรทัด</label>
+  <label><input type="checkbox" id="quizon"> โหมดทาย</label>
+</footer>
+</div>
+
+<script id="engine">
+/* โค้ดแปลงจากรหัสเทียมในตำราทีละบรรทัด: อัลกอริทึม 4.3 ถึง 4.7
+   list_delete, dlist_search, ลิงก์ลิสต์สองทางแบบธรรมดา (dll_*) และลิงก์ลิสต์วงกลม ตำราบรรยายไว้ในหัวข้อ 4.6 และ 4.7 แต่ไม่มีรหัสเทียม จึงเขียนตามคำบรรยาย
+   ส่วนคำนวณ: จำลองโค้ด Python ทีละบรรทัด แล้วเก็บทุกขั้นไว้ในรายการ ไม่ยุ่งกับหน้าจอ */
+const NAME={single:'ลิงก์ลิสต์ทางเดียว',basic:'ลิงก์ลิสต์สองทางแบบธรรมดา',double:'ลิงก์ลิสต์สองทางแบบมีดัมมีโหนด',circ:'ลิงก์ลิสต์วงกลม'};
+// การดำเนินการของแต่ละแบบ: [รหัส, ชื่อบนปุ่ม, ใช้ k, ใช้ตำแหน่ง y หรือ x]
+const OPS={
+  single:[['search','ค้นหา <span class="en">(Search)</span>',1],['insert','แทรกต่อจาก y <span class="en">(Insert After)</span>',1,'y'],['delete','ลบโหนดถัดจาก y <span class="en">(Delete After)</span>',0,'y'],['delkey','ลบคีย์ k <span class="en">(Delete Key)</span>',1],['swap','ถ้าสลับบรรทัด <span class="en">(Wrong Order)</span>',1,'y']],
+  basic:[['search','ค้นหา <span class="en">(Search)</span>',1],['insert','แทรกต่อจาก y <span class="en">(Insert After)</span>',1,'y'],['delete','ลบโหนด x <span class="en">(Delete)</span>',0,'x']],
+  double:[['search','ค้นหา <span class="en">(Search)</span>',1],['insert','แทรกต่อจาก y <span class="en">(Insert After)</span>',1,'y'],['delete','ลบโหนด x <span class="en">(Delete)</span>',0,'x']],
+  circ:[['search','ค้นหา <span class="en">(Search)</span>',1],['inshead','แทรกที่ต้น <span class="en">(Insert Head)</span>',1],['instail','แทรกที่ท้าย <span class="en">(Insert Tail)</span>',1],['rotate','ย้ายหัวไปท้าย <span class="en">(Rotate)</span>',0]]};
+const DELAFTER=`def list_delete_after(L, y):
+    if y is None:
+        x = L.head
+    else:
+        x = y.next
+    if x is None:
+        raise ValueError("no node to delete")
+    if y is None:
+        L.head = x.next
+    else:
+        y.next = x.next
+    if L.tail is x:  # ลบโหนดท้าย
+        L.tail = y
+    return x`;
+const INSHEAD=`def clist_insert_head(L, x):
+    if L.tail is None:  # ลิสต์ว่าง
+        x.next = x
+        L.tail = x
+    else:
+        x.next = L.tail.next  # ชี้โหนดหัวเดิม
+        L.tail.next = x`;
+const CODE={
+single:{
+search:`def list_search(L, k):
+    x = L.head
+    while x is not None and x.key != k:
+        x = x.next
+    return x`,
+insert:`def list_insert_after(L, y, x):
+    if y is None:  # แทรกที่ต้นลิสต์
+        x.next = L.head
+        L.head = x
+    else:
+        x.next = y.next  # ต่อ x กับส่วนที่เหลือก่อน
+        y.next = x
+    if x.next is None:  # x เป็นโหนดท้ายตัวใหม่
+        L.tail = x`,
+delete:DELAFTER,
+delkey:`def list_delete(L, k):
+    y = None  # โหนดก่อนหน้า x
+    x = L.head
+    while x is not None and x.key != k:
+        y = x
+        x = x.next
+    if x is None:
+        return None  # ไม่พบคีย์ k
+    return list_delete_after(L, y)
+
+`+DELAFTER,
+swap:`def wrong_insert_after(L, y, x):  # ตั้งใจเขียนผิด
+    if y is None:
+        x.next = L.head
+        L.head = x
+    else:
+        y.next = x  # ผิด: ทำก่อนต่อ x.next
+        x.next = y.next
+    if x.next is None:
+        L.tail = x`},
+basic:{
+search:`def dll_search(L, k):
+    x = L.head
+    while x is not None and x.key != k:
+        x = x.next
+    return x`,
+insert:`def dll_insert_after(L, y, x):
+    x.prev = y
+    if y is None:  # แทรกที่ต้นลิสต์
+        x.next = L.head
+        L.head = x
+    else:
+        x.next = y.next
+        y.next = x
+    if x.next is None:  # x เป็นโหนดท้าย
+        L.tail = x
+    else:
+        x.next.prev = x`,
+delete:`def dll_delete(L, x):
+    if x.prev is None:  # x เป็นโหนดหัว
+        L.head = x.next
+    else:
+        x.prev.next = x.next
+    if x.next is None:  # x เป็นโหนดท้าย
+        L.tail = x.prev
+    else:
+        x.next.prev = x.prev`},
+double:{
+search:`def dlist_search(L, k):
+    x = L.nil.next
+    while x is not L.nil and x.key != k:
+        x = x.next
+    return x  # ได้ L.nil เมื่อไม่พบ`,
+insert:`def dlist_insert_after(y, x):
+    x.next = y.next
+    x.prev = y
+    y.next.prev = x
+    y.next = x`,
+delete:`def dlist_delete(L, x):
+    if x is L.nil:
+        raise ValueError("the dummy node cannot be deleted")
+    x.prev.next = x.next
+    x.next.prev = x.prev`},
+circ:{
+search:`def clist_search(L, k):
+    if L.tail is None:
+        return None  # ลิสต์ว่าง
+    x = L.tail.next  # เริ่มที่โหนดหัว
+    while x.key != k and x is not L.tail:
+        x = x.next
+    if x.key == k:
+        return x
+    return None  # วนครบรอบแล้วไม่พบ`,
+inshead:INSHEAD,
+instail:`def clist_insert_tail(L, x):
+    clist_insert_head(L, x)
+    L.tail = x  # x เป็นโหนดท้าย
+
+`+INSHEAD,
+rotate:`def clist_rotate(L):
+    if L.tail is not None:
+        L.tail = L.tail.next`}};
+
+/* เดินตามตัวชี้ dir ('n' = next, 'p' = prev) จากโหนด from คืนรายชื่อโหนด และเหตุที่หยุด
+   end: 'nil' = ถึง NIL, 'back' = กลับมาถึงจุดเริ่ม, 'loop' = วนไม่จบ */
+function walkFrom(nd,from,dir,stop){const ids=[],seen=new Set();let i=from;
+  for(;;){if(i==null)return{ids,end:'nil'};if(i===stop&&(stop==='nil'||ids.length))return{ids,end:'back'};if(seen.has(i))return{ids,end:'loop',at:i};seen.add(i);ids.push(i);i=nd[i][dir]}}
+/* ลำดับโหนดที่เข้าถึงได้จาก L */
+const reach=(way,s,dir='n')=>way==='single'||way==='basic'?walkFrom(s.nd,dir==='p'?s.tail:s.head,dir):way==='double'?walkFrom(s.nd,s.nd.nil[dir],dir,'nil')
+  :s.tail==null?{ids:[],end:'nil'}:walkFrom(s.nd,s.nd[s.tail].n,'n',s.nd[s.tail].n);
+
+/* q = {way: single | basic (สองทาง ปลายเป็น NIL) | double (สองทาง มีดัมมีโหนด) | circ, op: ดู OPS, a: คีย์ตามลำดับ, k: คีย์, at: ตำแหน่งของ y หรือ x (-1 = NIL หรือ L.nil)} */
+function build(q){
+  const{way,op,k}=q,a=q.a,n=a.length,at=way==='basic'&&op==='delete'&&n?Math.max(0,Math.min(q.at??0,n-1)):Math.min(q.at??-1,n-1),dbl=way==='double',bas=way==='basic',steps=[],code=CODE[way][op].split('\n');
+  const nd={},wrap=dbl?'nil':way==='circ'?0:null,NEW=n;
+  a.forEach((v,i)=>nd[i]={k:v,n:i<n-1?i+1:wrap,p:dbl||bas?(i?i-1:dbl?'nil':null):null});
+  if(dbl)nd.nil={k:null,n:n?0:'nil',p:n?n-1:'nil'};
+  let head=(way==='single'||bas)&&n?0:null,tail=!dbl&&n?n-1:null,V={},cmps=0,ptrs=0,err='',ret=null,gone=null;
+  const ins=['insert','swap','inshead','instail'].includes(op),pos=op==='inshead'?0:op==='instail'?n:at+1;
+  const order=[...Array(n).keys()];if(ins){nd[NEW]={k,n:null,p:null};order.splice(pos,0,NEW)}
+  let up=ins?NEW:null,ord=order;
+  const nm=i=>i==null?'NIL':i==='nil'?'L.nil':String(nd[i].k),b=i=>`<b>${nm(i)}</b>`,NIL='<b>NIL</b>';
+  const copy=()=>Object.fromEntries(Object.entries(nd).map(([i,x])=>[i,{...x}]));
+  const cache={},ln=(fn,t,nth=1)=>{const key=fn+t+nth;if(cache[key])return cache[key];let i=code.findIndex(l=>l.startsWith(`def ${fn}(`));
+    for(i++;i<code.length&&!code[i].startsWith('def ');i++)if(code[i].trim().startsWith(t)&&!--nth)return cache[key]=i+1;throw Error(`ไม่พบบรรทัด ${fn}: ${t}`)};
+  const add=(line,text,x={})=>{const s={line,text,key:false,nd:copy(),head,tail,vars:{...V},order:ord,up,gone,cmps,ptrs,...x};steps.push(s);return s};
+  // เปลี่ยนตัวชี้หนึ่งตัว แล้วเก็บเป้าหมายเดิมไว้วาดเส้นประ
+  const setP=(i,d,to)=>{const old=nd[i][d];nd[i][d]=to;ptrs++;return{hot:[i,d],old:old!=null&&old!==to?old:null}};
+  const setL=(w,to)=>{const old=w==='head'?head:tail;if(w==='head')head=to;else tail=to;ptrs++;return{hot:['L',w],old:old!=null&&old!==to?old:null}};
+  const three=['พบแล้ว หยุดเดิน','ไปโหนดถัดไป','ไม่พบ หยุดได้แล้ว'];
+  const askWalk=i=>({q:`หาคีย์ <b>${k}</b>: x ชี้ ${i==null?NIL:i==='nil'?'<b>L.nil</b>':`โหนด ${b(i)}`} ต้องทำอะไรต่อ`,o:three});
+
+  /* ---------- 4.6 ทางเดียว ---------- */
+  function search(){const F=bas?'dll_search':'list_search';V={k};let x=head;V.x=x;
+    add(ln(F,'x = L.head'),x==null?`x = NIL เพราะลิสต์ว่าง`:`เริ่มที่โหนดหัว x ชี้ ${b(x)}`);
+    x=walk(F,x);ret=x;add(ln(F,'return'),x==null?`คืนค่า None (NIL) ไม่มีคีย์ ${k} ในลิสต์`:`คืนโหนด ${b(x)}`,{good:x})}
+  // เดินจนพบ k หรือถึง NIL ใช้ในการค้นหาและการลบคีย์
+  function walk(F,x,mark){for(;;){
+      if(x==null){add(ln(F,'while'),`x เป็น ${NIL} เลยโหนดท้ายแล้ว แสดงว่า <b>${k}</b> ไม่อยู่ในลิสต์`,{key:true,ask:askWalk(null),pick:2});return null}
+      cmps++;const same=nd[x].k===k;
+      add(ln(F,'while'),same?`<b>${nd[x].k} = ${k}</b> พบแล้ว จึงหยุดเดิน`:`${nd[x].k} ≠ ${k} จึงต้องไปโหนดถัดไป`,{key:true,cmp:x,ask:askWalk(x),pick:same?0:1});
+      if(same)return x;
+      if(mark){V.y=x;add(ln(F,'y = x'),`y = ${nm(x)} เก็บโหนดก่อนหน้าไว้ก่อนเลื่อน x`)}
+      x=nd[x].n;V.x=x;add(ln(F,'x = x.next'),x==null?'x = x.next ได้ NIL เพราะไม่มีโหนดถัดไป':`ตามตัวชี้ next ไปโหนดถัดไป x ชี้ ${b(x)}`)}}
+  const askFirst=(q,o,pick)=>({ask:{q,o},pick});
+  function insert(){const bad=op==='swap',F=bad?'wrong_insert_after':'list_insert_after',y=at<0?null:at,x=NEW;V={y,x};
+    if(y==null){
+      add(ln(F,'if y is None'),`y เป็น ${NIL} จึงแทรกที่ต้นลิสต์ ต้องให้ x ชี้โหนดหัวเดิมก่อน แล้วจึงย้าย L.head`,{key:true,...askFirst(`แทรก <b>${k}</b> ที่ต้นลิสต์ ต้องเปลี่ยนตัวชี้ใดก่อน`,['L.head ให้ชี้ x','x.next ให้ชี้โหนดหัวเดิม'],1)});
+      let c=setP(x,'n',head);add(ln(F,'x.next = L.head'),head==null?`x.next = NIL เพราะลิสต์ว่าง`:`x.next ชี้โหนดหัวเดิม คือ ${b(head)}`,{key:true,...c});
+      c=setL('head',x);add(ln(F,'L.head = x'),`L.head ชี้ ${b(x)} ซึ่งเป็นโหนดหัวตัวใหม่`,{key:true,...c})
+    }else{const z=nd[y].n;
+      if(!bad){
+        add(ln(F,'if y is None'),`y คือ ${b(y)} ต้องเปลี่ยน 2 ตัวชี้ โดยให้ x.next ชี้ส่วนที่เหลือก่อน`,{key:true,...askFirst(`แทรก <b>${k}</b> ต่อจาก ${b(y)} ต้องเปลี่ยนตัวชี้ใดก่อน`,['x.next ให้ชี้โหนดถัดจาก y','y.next ให้ชี้ x'],0)});
+        let c=setP(x,'n',z);add(ln(F,'x.next = y.next'),z==null?`x.next = NIL เพราะ y เป็นโหนดท้าย`:`(1) x.next ชี้โหนดถัดจาก y คือ ${b(z)} ตอนนี้ทั้ง x และ y ชี้ ${nm(z)}`,{key:true,...c});
+        c=setP(y,'n',x);add(ln(F,'y.next = x'),`(2) y.next ชี้ ${b(x)}`+(z==null?'':` ลิงก์เดิมจาก ${nm(y)} ไป ${nm(z)} เลิกใช้แล้ว`),{key:true,...c})
+      }else{
+        add(ln(F,'if y is None'),`y คือ ${b(y)} โค้ดนี้สลับบรรทัดที่ 5 กับ 6 ของตำรา ลองดูว่าเกิดอะไรขึ้น`,{key:true});
+        let c=setP(y,'n',x);add(ln(F,'y.next = x'),`y.next ชี้ ${b(x)} ทั้งที่ยังไม่ได้ต่อ x.next `+(z==null?'ตำแหน่งนี้ไม่มีโหนดถัดไปให้หาย':`ตัวชี้เดียวที่ไปถึง ${b(z)} จึงหายไป`),{key:true,...c,
+          ask:{q:`y.next ชี้ x แล้ว บรรทัดถัดไปคือ <b>x.next = y.next</b> จะทำให้ x.next ชี้โหนดใด`,o:[z==null?'NIL':`${nm(z)} โหนดถัดไปเดิม`,'x ชี้ตัวเอง']},pick:1});
+        c=setP(x,'n',nd[y].n);add(ln(F,'x.next = y.next'),`y.next คือ x อยู่แล้ว x.next จึงชี้ <b>ตัวเอง</b>`,{key:true,...c})}}
+    const e=nd[x].n==null,t=nd[x].n===x;
+    add(ln(F,'if x.next is None'),e?`x.next เป็น ${NIL} แสดงว่า x เป็นโหนดท้าย จึงต้องปรับ L.tail`:`x.next ไม่เป็น NIL ${t?'':'x ไม่ใช่โหนดท้าย '}L.tail จึงอยู่ที่เดิม`,
+      {key:true,...(t?{}:askFirst(`x.next ชี้ ${b(nd[x].n)} แล้ว ต้องปรับ L.tail ด้วยหรือไม่`,['ต้องให้ L.tail ชี้ x','L.tail อยู่ที่เดิม'],e?0:1))});
+    if(e){const c=setL('tail',x);add(ln(F,'L.tail = x'),`L.tail ชี้ ${b(x)}`,{key:true,...c})}}
+  function delAfter(y){const F='list_delete_after';V={y};
+    add(ln(F,'if y is None'),y==null?`y เป็น ${NIL} หมายถึงลบโหนดหัว`:`y คือ ${b(y)} จะลบโหนดถัดจาก y`);
+    const x=y==null?head:nd[y].n;V.x=x;gone=x;
+    add(y==null?ln(F,'x = L.head'):ln(F,'x = y.next'),x==null?`x = NIL ไม่มีโหนดให้ลบ`:`x คือโหนดที่จะลบ คือ ${b(x)}`,{key:true});
+    if(x==null){add(ln(F,'if x is None'),`x is None เป็น <b>True</b>`);err='no node to delete';
+      return add(ln(F,'raise'),y==null?'ลิสต์ว่าง จึงแจ้งข้อผิดพลาด no node to delete':`${b(y)} เป็นโหนดท้าย ไม่มีโหนดถัดไป จึงแจ้งข้อผิดพลาด no node to delete`,{key:true,fail:1})}
+    add(ln(F,'if x is None'),`x is None เป็น <b>False</b> จึงลบได้`);
+    const z=nd[x].n;
+    add(ln(F,'if y is None',2),y==null?`ลบโหนดหัว จึงต้องเปลี่ยน L.head`:`ต้องเปลี่ยน next ของโหนดก่อนหน้า คือ y`,{key:true,...askFirst(`จะลบ ${b(x)} ต้องเปลี่ยนตัวชี้ใด`,['L.head','y.next','x.next'],y==null?0:1)});
+    let c=y==null?setL('head',z):setP(y,'n',z);
+    add(y==null?ln(F,'L.head = x.next'):ln(F,'y.next = x.next'),`${y==null?'L.head':'y.next'} ${z==null?'= NIL':`ชี้ข้ามไปที่ ${b(z)}`} โหนด ${b(x)} จึงหลุดออกจากลิสต์`,{key:true,...c});
+    const t=tail===x;
+    add(ln(F,'if L.tail is x'),t?`L.tail ยังชี้ ${b(x)} ที่ลบไป จึงต้องถอยมาที่ y`:`L.tail ชี้ ${b(tail)} ไม่ใช่โหนดที่ลบ จึงอยู่ที่เดิม`,{key:true,...askFirst(`ลบ ${b(x)} แล้ว ต้องปรับ L.tail ด้วยหรือไม่`,['ต้องให้ L.tail ชี้ y','L.tail อยู่ที่เดิม'],t?0:1)});
+    if(t){c=setL('tail',y);add(ln(F,'L.tail = y'),y==null?`L.tail = NIL เพราะไม่เหลือโหนดในลิสต์`:`L.tail ถอยมาที่ ${b(y)}`,{key:true,...c})}
+    add(ln(F,'return x'),`คืนโหนด ${b(x)} ที่ลบออกมา`)}
+  function delKey(){const F='list_delete';V={k,y:null};add(ln(F,'y = None'),'y = NIL ยังไม่มีโหนดก่อนหน้า');
+    V.x=head;add(ln(F,'x = L.head'),head==null?'x = NIL เพราะลิสต์ว่าง':`เริ่มที่โหนดหัว x ชี้ ${b(head)}`);
+    const x=walk(F,head,true);
+    if(x==null){add(ln(F,'if x is None'),'x is None เป็น <b>True</b>');return add(ln(F,'return None'),`ไม่มีคีย์ ${k} ให้ลบ ลิสต์จึงไม่เปลี่ยน`,{key:true})}
+    gone=x;add(ln(F,'if x is None'),V.y==null?`พบ ${b(x)} ที่โหนดหัว ไม่มีโหนดก่อนหน้า y จึงเป็น NIL`:`พบ ${b(x)} และได้โหนดก่อนหน้า คือ ${b(V.y)} จึงเรียก list_delete_after(L, y)`,{key:true});
+    const keep=V;delAfter(keep.y);V=keep;add(ln(F,'return list_delete_after'),`จบการลบ ${b(x)}`)}
+
+  /* ---------- 4.7 สองทาง แบบธรรมดา (ปลายทั้งสองเป็น NIL) ---------- */
+  function bInsert(){const F='dll_insert_after',y=at<0?null:at,x=NEW,z=y==null?head:nd[y].n;V={y,x};
+    let c=setP(x,'p',y);add(ln(F,'x.prev = y'),y==null?'x.prev = NIL เพราะ x จะเป็นโหนดหัว ไม่มีโหนดก่อนหน้า':`x.prev ชี้ y คือ ${b(y)}`,{key:true,...c});
+    add(ln(F,'if y is None'),y==null?`<b>ตรวจกรณีหัว:</b> y เป็น ${NIL} จึงต้องเปลี่ยน L.head`:`<b>ตรวจกรณีหัว:</b> y คือ ${b(y)} ไม่ใช่การแทรกที่ต้น จึงเปลี่ยน y.next แทน L.head`,{key:true,...askFirst(`แทรก <b>${k}</b> โดย y = ${b(y)} นอกจากตัวชี้ของ x แล้ว ต้องเปลี่ยนตัวชี้ใด`,['L.head','y.next'],y==null?0:1)});
+    c=setP(x,'n',z);add(y==null?ln(F,'x.next = L.head'):ln(F,'x.next = y.next'),z==null?'x.next = NIL เพราะไม่มีโหนดถัดไป':`x.next ชี้ ${b(z)}`,{key:true,...c});
+    c=y==null?setL('head',x):setP(y,'n',x);add(y==null?ln(F,'L.head = x'):ln(F,'y.next = x'),`${y==null?'L.head':'y.next'} ชี้ ${b(x)}`,{key:true,...c});
+    add(ln(F,'if x.next is None'),z==null?`<b>ตรวจกรณีท้าย:</b> x.next เป็น ${NIL} x เป็นโหนดท้าย จึงต้องเปลี่ยน L.tail`:`<b>ตรวจกรณีท้าย:</b> มีโหนดถัดไป คือ ${b(z)} จึงต้องแก้ prev ของ ${nm(z)}`,{key:true,...askFirst(`x.next คือ ${b(z)} ต้องเปลี่ยนตัวชี้ใดต่อ`,['L.tail','x.next.prev'],z==null?0:1)});
+    c=z==null?setL('tail',x):setP(z,'p',x);add(z==null?ln(F,'L.tail = x'):ln(F,'x.next.prev = x'),z==null?`L.tail ชี้ ${b(x)}`:`prev ของ ${nm(z)} ชี้ ${b(x)} ทั้งสองทิศทางตรงกันแล้ว`,{key:true,...c})}
+  function bDelete(){const F='dll_delete',x=at;if(!n)return;V={x};gone=x;const y=nd[x].p,z=nd[x].n;
+    add(ln(F,'if x.prev is None'),y==null?`<b>ตรวจกรณีหัว:</b> x.prev เป็น ${NIL} ${b(x)} เป็นโหนดหัว จึงต้องเปลี่ยน L.head`:`<b>ตรวจกรณีหัว:</b> x.prev คือ ${b(y)} จึงเปลี่ยน next ของ ${nm(y)}`,{key:true,...askFirst(`จะลบ ${b(x)} ซึ่ง x.prev คือ ${b(y)} ต้องเปลี่ยนตัวชี้ใด`,['L.head','x.prev.next'],y==null?0:1)});
+    let c=y==null?setL('head',z):setP(y,'n',z);add(y==null?ln(F,'L.head = x.next'):ln(F,'x.prev.next'),`${y==null?'L.head':`next ของ ${nm(y)}`} ${z==null?'= NIL':`ชี้ ${b(z)}`}`,{key:true,...c});
+    add(ln(F,'if x.next is None'),z==null?`<b>ตรวจกรณีท้าย:</b> x.next เป็น ${NIL} ${b(x)} เป็นโหนดท้าย จึงต้องเปลี่ยน L.tail`:`<b>ตรวจกรณีท้าย:</b> x.next คือ ${b(z)} จึงเปลี่ยน prev ของ ${nm(z)}`,{key:true,...askFirst(`จะลบ ${b(x)} ซึ่ง x.next คือ ${b(z)} ต้องเปลี่ยนตัวชี้ใด`,['L.tail','x.next.prev'],z==null?0:1)});
+    c=z==null?setL('tail',y):setP(z,'p',y);add(z==null?ln(F,'L.tail = x.prev'):ln(F,'x.next.prev'),`${z==null?'L.tail':`prev ของ ${nm(z)}`} ${y==null?'= NIL':`ชี้ ${b(y)}`} โหนด ${b(x)} หลุดออกจากลิสต์`,{key:true,...c})}
+
+  /* ---------- 4.7 สองทาง แบบมีดัมมีโหนด ---------- */
+  function dSearch(){const F='dlist_search';V={k};let x=nd.nil.n;V.x=x;add(ln(F,'x = L.nil.next'),x==='nil'?'L.nil.next ชี้ L.nil เอง แสดงว่าลิสต์ว่าง':`เริ่มที่ L.nil.next คือ ${b(x)}`);
+    for(;;){if(x==='nil'){add(ln(F,'while'),`x กลับมาถึง <b>L.nil</b> เดินครบทุกโหนดแล้ว ไม่พบ <b>${k}</b>`,{key:true,ask:askWalk('nil'),pick:2});break}
+      cmps++;const same=nd[x].k===k;add(ln(F,'while'),same?`<b>${nd[x].k} = ${k}</b> พบแล้ว จึงหยุดเดิน`:`${nd[x].k} ≠ ${k} จึงต้องไปโหนดถัดไป`,{key:true,cmp:x,ask:askWalk(x),pick:same?0:1});
+      if(same)break;x=nd[x].n;V.x=x;add(ln(F,'x = x.next'),`ตามตัวชี้ next x ชี้ ${b(x)}`)}
+    ret=x==='nil'?null:x;add(ln(F,'return'),x==='nil'?'คืน L.nil หมายถึงไม่พบ':`คืนโหนด ${b(x)}`,{good:ret})}
+  function dInsert(){const F='dlist_insert_after',y=at<0?'nil':at,x=NEW,z=nd[y].n;V={y,x};
+    let c=setP(x,'n',z);add(ln(F,'x.next = y.next'),`(1) x.next ชี้โหนดถัดจาก y คือ ${b(z)}`,{key:true,...c});
+    c=setP(x,'p',y);add(ln(F,'x.prev = y'),`(2) x.prev ชี้ y คือ ${b(y)} ตัวชี้ของ x ครบแล้ว ต่อไปต้องแก้ของโหนดข้างเคียง โดยแก้ y.next เป็นตัวสุดท้าย`,{key:true,...c,
+      ask:{q:`ตัวชี้ทั้งสองของ x ครบแล้ว ต้องทำบรรทัดใดก่อน`,o:['y.next = x','y.next.prev = x']},pick:1});
+    c=setP(z,'p',x);add(ln(F,'y.next.prev = x'),`(3) y.next ยังชี้ ${b(z)} จึงใช้หาโหนดถัดไปได้ ให้ prev ของ ${nm(z)} ชี้ ${b(x)}`,{key:true,...c});
+    c=setP(y,'n',x);add(ln(F,'y.next = x'),`(4) y.next ชี้ ${b(x)} ครบทั้ง 4 ตัวชี้ โดยไม่ต้องตรวจกรณีพิเศษ`,{key:true,...c})}
+  function dDelete(){const F='dlist_delete',x=at<0?'nil':at;V={x};
+    if(x==='nil'){add(ln(F,'if x is L.nil'),`x is L.nil เป็น <b>True</b>`,{key:true});err='the dummy node cannot be deleted';
+      return add(ln(F,'raise'),'ลบดัมมีโหนดไม่ได้ จึงแจ้งข้อผิดพลาด the dummy node cannot be deleted',{key:true,fail:1})}
+    gone=x;const y=nd[x].p,z=nd[x].n;
+    add(ln(F,'if x is L.nil'),`x คือ ${b(x)} ลบได้เลย เพราะรู้โหนดก่อนหน้าจาก x.prev ต้องเปลี่ยน 2 ตัวชี้`,{key:true,...askFirst(`จะลบ ${b(x)} ออกจากลิงก์ลิสต์สองทาง ต้องเปลี่ยนตัวชี้กี่ตัว`,['1 ตัว','2 ตัว','4 ตัว'],1)});
+    let c=setP(y,'n',z);add(ln(F,'x.prev.next'),`next ของ ${b(y)} ${y===z?'ชี้ตัวเอง':`ชี้ข้ามไปที่ ${b(z)}`}`,{key:true,...c});
+    c=setP(z,'p',y);add(ln(F,'x.next.prev'),`prev ของ ${b(z)} ${y===z?'ชี้ตัวเอง ลิสต์จึงว่าง':`ชี้กลับไปที่ ${b(y)}`} โหนด ${b(x)} หลุดออกจากลิสต์`,{key:true,...c})}
+
+  /* ---------- 4.7 วงกลม ---------- */
+  function cSearch(){const F='clist_search';V={k};
+    add(ln(F,'if L.tail is None'),tail==null?'L.tail เป็น NIL ลิสต์ว่าง':'L.tail ไม่เป็น NIL มีโหนดให้ค้นหา');
+    if(tail==null)return add(ln(F,'return None'),'คืนค่า None (NIL)',{key:true});
+    let x=nd[tail].n;V.x=x;add(ln(F,'x = L.tail.next'),`เริ่มที่โหนดหัว ซึ่งหาได้จาก L.tail.next คือ ${b(x)}`);
+    for(;;){cmps++;const same=nd[x].k===k,end=x===tail;
+      add(ln(F,'while'),same?`<b>${nd[x].k} = ${k}</b> พบแล้ว จึงหยุดเดิน`:end?`${nd[x].k} ≠ ${k} และ x คือ L.tail แล้ว ถ้าเดินต่อจะกลับไปโหนดหัว จึงต้องหยุด`:`${nd[x].k} ≠ ${k} และ x ยังไม่ใช่ L.tail จึงเดินต่อ`,
+        {key:true,cmp:x,ask:{q:`หาคีย์ <b>${k}</b>: x ชี้โหนด ${b(x)}${end?' ซึ่งเป็น L.tail':''} ต้องทำอะไรต่อ`,o:three},pick:same?0:end?2:1});
+      if(same||end)break;x=nd[x].n;V.x=x;add(ln(F,'x = x.next'),`ตามตัวชี้ next x ชี้ ${b(x)}`)}
+    const f=nd[x].k===k;ret=f?x:null;add(ln(F,'if x.key'),`x.key == k เป็น <b>${f?'True':'False'}</b>`,{good:ret});
+    add(f?ln(F,'return x'):ln(F,'return None',2),f?`คืนโหนด ${b(x)}`:`คืนค่า None (NIL) ไม่มีคีย์ ${k} ในลิสต์`,{good:ret})}
+  function cInsHead(){const F='clist_insert_head',x=NEW;V={x};
+    if(tail==null){add(ln(F,'if L.tail is None'),`ลิสต์ว่าง x จะเป็นโหนดเดียว`,{key:true,...askFirst(`ลิสต์ว่าง เมื่อแทรก <b>${k}</b> x.next ต้องชี้ที่ใด`,['NIL','x ชี้ตัวเอง'],1)});
+      let c=setP(x,'n',x);add(ln(F,'x.next = x'),'x.next ชี้ตัวเอง เพราะลิสต์วงกลมไม่มี NIL',{key:true,...c});
+      c=setL('tail',x);return add(ln(F,'L.tail = x'),`L.tail ชี้ ${b(x)}`,{key:true,...c})}
+    const h=nd[tail].n;add(ln(F,'if L.tail is None'),`แทรก x ระหว่างโหนดท้าย ${b(tail)} กับโหนดหัว ${b(h)}`,{key:true,...askFirst(`แทรก <b>${k}</b> ระหว่าง L.tail กับ L.tail.next ต้องเปลี่ยนตัวชี้ใดก่อน`,['x.next','L.tail.next'],0)});
+    let c=setP(x,'n',h);add(ln(F,'x.next = L.tail.next'),`(1) x.next ชี้โหนดหัวเดิม คือ ${b(h)}`,{key:true,...c});
+    c=setP(tail,'n',x);add(ln(F,'L.tail.next = x'),`(2) L.tail.next ชี้ ${b(x)} x จึงเป็นโหนดหัว ใช้เวลา Θ(1)`,{key:true,...c})}
+  function cInsTail(){const F='clist_insert_tail',x=NEW;cInsHead();V={x};
+    add(ln(F,'clist_insert_head'),`ตอนนี้ x อยู่ระหว่างโหนดท้ายกับโหนดหัวแล้ว เหลือเพียงบอกว่า x เป็นโหนดท้าย`,{key:true,...askFirst(`x อยู่ระหว่าง L.tail กับโหนดหัวแล้ว ทำอย่างไรให้ x เป็นโหนดท้าย`,['L.tail = x','x.next = None','เดินไปหาโหนดท้าย'],0)});
+    const c=setL('tail',x);add(ln(F,'L.tail = x'),`L.tail ชี้ ${b(x)} x จึงเป็นโหนดท้าย`,{key:true,...c})}
+  function cRotate(){const F='clist_rotate';
+    if(tail==null)return add(ln(F,'if L.tail'),'ลิสต์ว่าง ไม่มีโหนดให้ย้าย',{key:true});
+    const h=nd[tail].n;add(ln(F,'if L.tail'),`โหนดหัวคือ ${b(h)} จะย้ายไปท้ายลิสต์ด้วยคำสั่งเดียว`,{key:true,...askFirst(`จะย้ายโหนดหัว ${b(h)} ไปท้ายลิสต์วงกลม ต้องเปลี่ยนตัวชี้กี่ตัว`,['1 ตัว','2 ตัว','3 ตัว'],0)});
+    const c=setL('tail',h);add(ln(F,'L.tail = L.tail.next'),`L.tail เลื่อนไปที่ ${b(h)} โหนดหัวตัวใหม่คือ ${b(nd[h].n)} ตัวชี้ next ไม่เปลี่ยนเลย`,{key:true,...c})}
+
+  /* ---------- เริ่ม และ จบ ---------- */
+  const yT=at<0?(dbl?'L.nil (แทรกที่ต้นลิสต์)':'NIL (ต้นลิสต์)'):nm(at)+(at===n-1?' (โหนดท้าย)':'');
+  const intro={search:`ค้นหาคีย์ <b>${k}</b> เดินตามตัวชี้ next ไปทีละโหนด`,insert:`แทรกโหนดใหม่ x = <b>${k}</b> ต่อจาก y = <b>${yT}</b>`,swap:`แทรก x = <b>${k}</b> ต่อจาก y = <b>${yT}</b> ด้วยโค้ดที่สลับบรรทัดที่ 5 กับ 6 ของอัลกอริทึม 4.4`,
+    delete:bas&&!n?'ลิสต์ว่าง ไม่มีโหนดให้ลบ':dbl||bas?`ลบโหนด x = <b>${at<0?'L.nil':nm(at)}</b> ที่มีตัวชี้อยู่แล้ว`:`ลบโหนดถัดจาก y = <b>${at<0?'NIL</b> คือโหนดหัว':nm(at)+'</b>'}`,delkey:`ลบคีย์ <b>${k}</b> ต้องเดินหาโหนดก่อนหน้าก่อน`,
+    inshead:`แทรก x = <b>${k}</b> ที่ต้นลิสต์วงกลม โดยมีเพียง L.tail`,instail:`แทรก x = <b>${k}</b> ที่ท้ายลิสต์วงกลม โดยมีเพียง L.tail`,rotate:'ย้ายงานที่หัวลิสต์ไปท้ายลิสต์ แบบที่ใช้ในการจัดสรรเวลาแบบวนรอบ (Round Robin)'}[op];
+  V=op==='insert'||op==='swap'?{y:at<0?(dbl?'nil':null):at,x:NEW}:op==='delete'?(bas?(n?{x:at}:{}):dbl?{x:at<0?'nil':at}:{y:at<0?null:at}):ins?{x:NEW}:op==='rotate'?{}:{k};
+  const note=bas?'<br><b>แบบธรรมดา</b> โหนดท้าย.next และโหนดหัว.prev เป็น NIL':dbl?'<br><b>แบบมีดัมมีโหนด</b> ไม่มี NIL โหนดท้าย.next และโหนดหัว.prev ชี้ไปที่ L.nil ซึ่งเป็นโหนดจริงที่ไม่เก็บข้อมูล':'';
+  add(0,intro+note,{key:true});
+  ({single:{search,insert,swap:insert,delete:()=>delAfter(at<0?null:at),delkey:delKey},basic:{search,insert:bInsert,delete:bDelete},double:{search:dSearch,insert:dInsert,delete:dDelete},circ:{search:cSearch,inshead:cInsHead,instail:cInsTail,rotate:cRotate}})[way][op]();
+  V={};
+  const r=reach(way,{nd,head,tail}),keys=r.ids.map(i=>nd[i].k),lost=order.filter(i=>i!==gone&&!r.ids.includes(i));
+  let t,x={};
+  if(err)t='ลิสต์ไม่เปลี่ยน เพราะไม่มีโหนดที่ลบได้';
+  else if(op==='search')t=(ret==null?`ไม่พบ <b>${k}</b> `:`พบ <b>${k}</b> `)+`เปรียบเทียบ ${cmps} ครั้ง กรณีแย่ที่สุดต้องเดินทุกโหนด จึงใช้เวลา Θ(n)`;
+  else if(op==='swap'&&r.end==='loop'){t=(lost.length?`<b>${lost.map(nm).join(', ')}</b> เข้าถึงไม่ได้อีก และการ`:'การ')+'เดินตาม next วนอยู่ที่ x ไม่มีวันถึง NIL จึงต้องต่อ x.next ก่อนเปลี่ยน y.next เสมอ'}
+  else if(op==='swap')t='แทรกที่ต้นลิสต์ไม่ผ่านบรรทัดที่สลับ จึงยังถูกต้อง เลือก y เป็นโหนดอื่นเพื่อดูข้อผิดพลาด';
+  else if(op==='rotate'){t=n?`โหนดหัวเดิมเป็นโหนดท้ายแล้ว เปลี่ยน L.tail เพียงตัวเดียว ใช้เวลา Θ(1) ภาพหมุนให้โหนดหัวอยู่ซ้ายสุด แต่ตัวชี้ next เหมือนเดิม`:'ลิสต์ว่าง ไม่มีอะไรเปลี่ยน';ord=r.ids}
+  else if(ins){t=`แทรก <b>${k}</b> เสร็จแล้ว เปลี่ยนตัวชี้ ${ptrs} ตัว ใช้เวลา Θ(1) ไม่ต้องเลื่อนสมาชิก`;x.good=NEW}
+  else if(bas&&op==='delete'&&!n)t='ลิสต์ว่าง จึงไม่มีอะไรเปลี่ยน';
+  else if(gone==null)t=`ไม่พบ <b>${k}</b> จึงไม่มีการลบ เปรียบเทียบ ${cmps} ครั้ง`;
+  else t=op==='delkey'?`ลบ <b>${k}</b> แล้ว เปรียบเทียบ ${cmps} ครั้งเพื่อหาโหนดก่อนหน้า จึงใช้เวลา Θ(n) แม้การเปลี่ยนตัวชี้จะเป็น Θ(1)`:`ลบ ${b(gone)} แล้ว เปลี่ยนตัวชี้ ${ptrs} ตัว ใช้เวลา Θ(1)`+(dbl||bas?'':' เพราะรู้โหนดก่อนหน้าอยู่แล้ว');
+  if((bas||dbl)&&!err&&(ins||gone!=null))t+=bas?' แต่ต้องตรวจทั้งกรณีหัวและกรณีท้าย':ins?' โดยไม่ต้องตรวจกรณีหัวหรือท้าย':' โดยไม่ต้องตรวจกรณีหัวหรือท้าย ตรวจเพียงว่า x ไม่ใช่ L.nil';
+  if(r.end!=='loop')up=gone!=null&&!err?gone:null; // แทรกเสร็จแล้วเลื่อนลงแถว ลบเสร็จแล้วยกออกจากแถว
+  if(op==='search')x.good=ret;
+  add(0,t,{key:true,done:1,...x});
+  const same=JSON.stringify(keys)===JSON.stringify(a)&&op!=='rotate';
+  return{q,steps,code,err,keys,loop:r.end==='loop',changed:!err&&op!=='search'&&op!=='swap'&&!same,
+    res:err||(op==='search'?ret:r.end==='loop'?[...keys,'loop']:keys)}
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const DEF={single:[12,17,30],basic:[9,16,4],double:[9,16,4],circ:[12,17,30]},MAX=10; // รูปที่ 4.3 และ 4.4 ของตำรา
+const KDEF={search:30,insert:25,delkey:30,swap:25,inshead:25,instail:25},KS=()=>({single:{...KDEF},basic:{...KDEF,search:4},double:{...KDEF,search:4},circ:{...KDEF}}),YS=()=>({single:{insert:1,delete:0,swap:1},basic:{insert:0,delete:1},double:{insert:0,delete:1}});
+let save={};try{save=JSON.parse(localStorage.getItem('linkedlist-v1'))||{}}catch{}
+const hot=window.claude?.hot?.data;if(hot?.lists)save={...save,...hot};
+const num=x=>Number.isInteger(x)&&x>=0&&x<=999,okList=a=>Array.isArray(a)&&a.length<=MAX&&a.every(num);
+const lists={},ops={},ks=KS(),ys=YS();
+for(const w in DEF){lists[w]=okList(save.lists?.[w])?save.lists[w].slice():DEF[w].slice();ops[w]=OPS[w].some(o=>o[0]===save.ops?.[w])?save.ops[w]:w==='circ'?'rotate':'insert';
+  for(const o in ks[w])if(num(save.ks?.[w]?.[o]))ks[w][o]=save.ks[w][o];for(const o in ys[w]||{}){const v=save.ys?.[w]?.[o];if(Number.isInteger(v)&&v>=-1&&v<MAX)ys[w][o]=v}}
+let way=Object.hasOwn(DEF,save.way)?save.way:'single',T,cur=0,timer=0,playing=false,tab='ptrs',answers={},fit=false,Z=.68;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const root=document.documentElement;
+const state=()=>({lists,ops,ks,ys,way,cur,mode:root.dataset.mode||'light',fine:$('fine').checked,quiz:$('quizon').checked,speed:$('speed').value,zoom:$('zoom').value});
+const keep=()=>{try{localStorage.setItem('linkedlist-v1',JSON.stringify({...state(),cur:0}))}catch{}};
+window.claude?.hot?.snapshot?.(state);
+const op=()=>ops[way],meta=()=>OPS[way].find(o=>o[0]===op()),yAt=()=>{const v=Math.min(ys[way][op()],lists[way].length-1);return way==='basic'&&op()==='delete'&&lists[way].length?Math.max(0,v):v};
+const query=()=>({way,op:op(),a:lists[way].slice(),...(meta()[2]?{k:ks[way][op()]}:{}),...(meta()[3]?{at:yAt()}:{})});
+
+/* ---------- โค้ด Python ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const paint=s=>s.split(/(#.*$|"[^"]*"|\b\w+\b)/).map(t=>/^"/.test(t)?`<span class="st">${esc(t)}</span>`:/^#/.test(t)?`<span class="co">${esc(t)}</span>`
+  :/^(def|if|else|return|raise|while|and|is|not|None)$/.test(t)?`<span class="kw">${t}</span>`
+  :/^([cd]?list_\w+|dll_\w+|wrong_insert_after|ValueError)$/.test(t)?`<span class="fn">${t}</span>`
+  :/^\d+$/.test(t)?`<span class="nu">${t}</span>`:esc(t)).join('');
+const showCode=()=>$('code').innerHTML=T.code.map((l,i)=>`<div><i>${i+1}</i><span style="--n:${l.search(/\S|$/)+4}">${paint(l)||' '}</span></div>`).join('');
+
+/* ---------- วาดแผนผัง ---------- */
+// svg#live = ลำดับที่ได้จากการเดินตามตัวชี้จริง ตรึงไว้บนสุด
+// svg#svg = โหนดและตัวชี้ ตามรูปที่ 4.3 และ 4.4: แถวล่าง = ลิสต์ แถวบน = โหนดใหม่ โหนดที่ลบแล้ว หรือคีย์ k ที่กำลังเทียบ
+const svg=$('svg'),live=$('live'),layers={},els=new Map();
+for(const l of['lines','cells','top']){layers[l]=document.createElementNS(NS,'g');svg.append(layers[l])}
+layers.live=document.createElementNS(NS,'g');live.append(layers.live);
+const CH=44,PW=34;let KW=66,BW=100,PITCH=150,UY=50,MY=168,LANE=0,W=640,AX=0,LH=70,H=300;
+const dum=()=>T.q.way==='double',dbl=()=>dum()||T.q.way==='basic', // dum = มีดัมมีโหนด, dbl = มีช่อง prev
+  circ=()=>T.q.way==='circ';
+function mk(tag,a,text){const e=document.createElementNS(NS,tag);set(e,a,text);return e}
+function set(e,a,text){for(const k in a)if(e.getAttribute(k)!==String(a[k]))e.setAttribute(k,a[k]);if(text!=null&&e.textContent!==String(text))e.textContent=text}
+const tr=p=>`translate(${p[0]}px,${p[1]}px)`;
+const colX=c=>AX+c*PITCH,KX=()=>dbl()?PW:0; // ตำแหน่งช่อง key ในโหนด
+/* ตำแหน่งของทุกโหนดในขั้น s */
+function place(s){const at={},d=dum()?1:0;if(d)at.nil={c:0,x:colX(0),y:MY};
+  s.order.forEach((i,c)=>at[i]={c:c+d,x:colX(c+d),y:i===s.up?UY:MY,up:i===s.up});return at}
+/* เส้นของตัวชี้ d ('n' หรือ 'p') จากโหนด a ไปโหนด b */
+function route(at,i,d,j){
+  const a=at[i],b=at[j],two=dbl(),o=two?9:0,kc=b.x+KX()+KW/2,cy=a.y+CH/2+(d==='n'?-o:o),by=b.y+CH/2;
+  const blocked=()=>!a.up&&!b.up&&Object.values(at).some(p=>!p.up&&p.c>Math.min(a.c,b.c)&&p.c<Math.max(a.c,b.c));
+  if(d==='n'){const x=a.x+BW-PW/2;
+    if(a===b)return`M${x} ${cy}V${a.y-24}H${two?kc:kc+10}V${a.y-5}`;
+    if(b.c>a.c){
+      if(!a.up&&b.up)return`M${x} ${cy}V${by+o}H${b.x-5}`;
+      if(a.up&&!b.up)return`M${x} ${cy}H${kc}V${b.y-5}`;
+      if(blocked())return`M${x} ${cy}V${a.y-36}H${kc}V${b.y-5}`;
+      return`M${x} ${cy}H${b.x-5}`}
+    if(two)return`M${x} ${cy}V${LANE}H${kc-14}V${b.y-5}`;      // วนกลับมาที่ L.nil ด้านบน
+    return`M${x} ${cy}V${LANE}H${kc-14}V${b.y+CH+5}`}               // วงกลม: วนกลับมาที่โหนดหัวด้านล่าง
+  const x=a.x+PW/2,r=b.x+BW+5,B=MY+CH;
+  if(a===b)return`M${x} ${cy}V${B+24}H${kc}V${B+5}`;
+  if(b.c<a.c){
+    if(a.up&&!b.up)return`M${x} ${cy}V${a.y+CH/2-o}H${kc+12}V${b.y-5}`;
+    if(!a.up&&b.up)return`M${x} ${cy}V${by+o}H${r}`;
+    if(blocked())return`M${x} ${cy}V${B+34}H${kc+(dum()?12:KW/2+PW/2)}V${B+5}`;
+    return`M${x} ${cy}H${r}`}
+  return`M${x} ${cy}V${B+58}H${kc-12}V${b.y+CH+5}`}               // L.nil.prev ชี้โหนดสุดท้าย
+
+function draw(dir,dur){ // dir: 1 ไปหน้า, -1 ย้อนกลับ, 0 ไม่ต้อง animate
+  const s=T.steps[cur],want=new Map(),at=place(s),w=T.q.way,k=T.q.k;
+  const put=(layer,key,tag,a,text)=>want.set(key,{layer,tag,a,text});
+  const nm=i=>i==null?'NIL':i==='nil'?'L.nil':String(s.nd[i].k);
+  // แถวบน: เดินตามตัวชี้จริงในขั้นนี้
+  const line=(r,first)=>first+r.ids.map(nm).join(' → ')+(r.end==='nil'?(r.ids.length?' → ':'')+'NIL':r.end==='loop'?` → ${nm(r.at)} → ${nm(r.at)} → ... วนไม่จบ`:w==='double'?(r.ids.length?' → ':'')+'L.nil':` → กลับมาที่ ${nm(r.ids[0])}`);
+  const r=reach(w,s),r2=dbl()?reach(w,s,'p'):null,start=w==='basic'?'next จาก L.head: ':w==='single'?'L.head: ':w==='double'?'next จาก L.nil: ':'L.tail.next: ';
+  put('live','f1','text',{class:'fx'+(r.end==='loop'?' bad':''),x:AX,y:28},line(r,start));
+  const nils=[...(dbl()?[]:[['L.tail',s.tail]]),...['y','x'].filter(v=>v in s.vars).map(v=>[v,s.vars[v]])].filter(v=>v[1]==null).map(v=>v[0]+' = NIL');
+  put('live','f2','text',{class:'fx s',x:AX,y:57},[...(r2?[line(r2,`prev จาก ${dum()?'L.nil':'L.tail'}: `)]:[]),...nils].join('   '));
+  // โหนด
+  const isNew=i=>+i===T.q.a.length,seen=new Set(r.ids),can=meta()[3]&&!s.fail;
+  // โหนดที่เดินผ่านไปแล้วในการค้นหา
+  const walk=['search','delkey'].includes(T.q.op)&&s.vars.x!==undefined&&s.gone==null,xi=s.vars.x;
+  const passed=i=>walk&&(xi==null||xi==='nil'?s.cmps>0:at[i].c<at[xi].c);
+  const lost={};
+  for(const i in s.nd){const id=i==='nil'?i:+i,e=s.nd[i],hidden=!seen.has(id)&&id!=='nil'&&id!==s.gone&&!isNew(i);if(hidden)lost[i]=1;
+    const c=id===s.good?'G':id===s.cmp?'C':hidden?'X':id===s.gone||(isNew(i)&&!s.done)?'R':s.vars.y===id&&id!=='nil'&&T.q.op!=='delkey'?'P':id==='nil'?'D':passed(i)?'V':'N';
+    want.set('e'+i,{layer:'cells',tag:'node',pos:[at[i].x,at[i].y],cls:c,val:id==='nil'?'L.nil':e.k,n:e.n!=null,p:e.p!=null,pick:can&&!isNew(i)?(id==='nil'?-1:id):null})}
+  // ตัวชี้
+  for(const i in s.nd)for(const d of dbl()?['n','p']:['n']){const j=s.nd[i][d];if(j==null)continue;
+    const h=s.hot&&String(s.hot[0])===i&&s.hot[1]===d,out=!h&&+i===s.gone&&!seen.has(+i),l=lost[i]&&!h;
+    if(h&&s.old!=null)put('lines','old','path',{class:'pt old','marker-end':'url(#m3)',d:route(at,i,d,s.old)});
+    put(h?'top':'lines',d+i,'path',{class:'pt'+(h?' hot':out?' off':l?' lost':''),'marker-end':`url(#m${h?2:out?3:l?4:1})`,d:route(at,i,d,j)})}
+  // L.head และ L.tail
+  const tags={};if((w==='single'||w==='basic')&&s.head!=null)tags[s.head]=['head'];if(w!=='double'&&s.tail!=null)(tags[s.tail]??=[]).push('tail');
+  for(const i in tags){const p=at[i],h=s.hot&&s.hot[0]==='L'&&tags[i].includes(s.hot[1]),t=tags[i].map(x=>'L.'+x).join(', '),m=h?2:1,cl='pt'+(h?' hot':'');
+    const x=p.up?p.x+8:p.x+KX()+KW/2,y=p.up?p.y:p.y+CH;
+    put('top','lb'+i,'text',{class:'lb'+(h?' hot':''),x:p.up?x-10:x,y:p.up?y-32:y+42,style:p.up?'text-anchor:start':''},t);
+    put('top','la'+i,'path',{class:cl,'marker-end':`url(#m${m})`,d:p.up?`M${x} ${y-27}V${y-5}`:`M${x} ${y+27}V${y+5}`})}
+  // ตัวแปร x และ y
+  const loc={};for(const v of['y','x'])if(s.vars[v]!=null)(loc[s.vars[v]]??=[]).push(v);
+  for(const i in loc)put('top','v'+i,'text',{class:'loc',x:at[i].x+KX()+KW/2-(at[i].up?4:i==='nil'?24:18),y:at[i].y-9},loc[i].join(', '));
+  // คีย์ k และเส้นเปรียบเทียบ
+  if(walk||(k!=null&&['search','delkey'].includes(T.q.op)&&!s.done&&s.gone==null)){const c=xi==null?(s.cmps?T.q.a.length:0):at[xi].c,x=colX(c)+KX();
+    want.set('k',{layer:'cells',tag:'key',pos:[x,UY],cls:'R',val:k});
+    if(s.cmp!=null){const t=`${k} = ${nm(s.cmp)} ?`,tw=t.length*11.5+18,cx=x+KW/2,my=(UY+CH+MY)/2;
+      put('lines','q'+cur,'path',{class:'cmp draw',pathLength:1,d:`M${cx} ${UY+CH}V${MY}`});
+      put('top','qr'+cur,'rect',{class:'qb',x:cx+12,y:my-16,width:tw,height:32,rx:11});put('top','qt'+cur,'text',{class:'qt',x:cx+12+tw/2,y:my+7},t)}}
+  // คำอธิบายสี
+  const o=T.q.op,sr=o==='search'||o==='delkey',lg=[...(sr?[['R',o==='delkey'?'คีย์ k หรือโหนดที่ลบ':'คีย์ k'],['C','โหนดที่กำลังเทียบ']]:o==='rotate'?[]:[['R',o==='delete'?'โหนดที่ลบ':'โหนดใหม่ x']]),...(['insert','swap'].includes(o)||o==='delete'&&!dbl()?[['P','โหนด y']]:[]),
+    ...(o==='search'?[['G','พบแล้ว']]:/^ins/.test(o)?[['G','แทรกแล้ว']]:[]),...(o==='swap'?[['X','เข้าถึงไม่ได้']]:[])];
+  $('lg').innerHTML=lg.map(([c,t])=>`<span><svg width="16" height="16"><rect class="sw ${c}" x="2" y="2" width="12" height="12" rx="3"/></svg>${t}</span>`).join('')
+    +(o==='search'?'':'<span><svg width="30" height="16"><path class="pt hot" d="M1 8H29"/></svg>ตัวชี้ที่เปลี่ยน</span><span><svg width="30" height="16"><path class="pt old" d="M1 8H29"/></svg>ลิงก์เดิม</span>');
+  // เทียบกับของเดิมบนจอ แล้วเพิ่ม ลบ หรือปรับ
+  let moved=false;
+  for(const[key,e]of els)if(!want.has(key)){els.delete(key);e.remove()}
+  for(const[key,v]of want){let e=els.get(key);const fresh=!e;
+    if(v.tag==='node'||v.tag==='key'){const node=v.tag==='node',kx=node?KX():0;
+      if(fresh){e=mk('g',{});e.append(mk('rect',{class:'box',rx:6}),mk('rect',{class:'ky',rx:3}),mk('text',{}));if(node)e.append(mk('circle',{class:'ds',r:4.5}),mk('path',{class:'sl'}),mk('circle',{class:'ds',r:4.5}),mk('path',{class:'sl'}))}
+      const c=e.children,old=e._pos,off=dbl()?9:0;
+      set(e,{class:'nd '+v.cls+(v.pick!=null?' pick':''),'data-y':v.pick??''});set(c[0],{width:node?BW:KW,height:CH});set(c[1],{x:kx,width:KW,height:CH});
+      set(c[2],{x:kx+KW/2,y:CH/2+1,style:`font-size:${v.val==='L.nil'?17:24}px`},v.val);
+      if(node){const sh=(el,on)=>el.style.display=on?'':'none';
+        set(c[3],{cx:BW-PW/2,cy:CH/2-off});sh(c[3],v.n);set(c[4],{d:`M${BW-PW} ${CH}L${BW} 0`});sh(c[4],!v.n);
+        set(c[5],{cx:PW/2,cy:CH/2+off});sh(c[5],dbl()&&v.p);set(c[6],{d:`M0 ${CH}L${PW} 0`});sh(c[6],dbl()&&!v.p)}
+      e.style.transform=tr(v.pos);e._pos=v.pos;
+      if(!fresh&&dir&&dur&&old&&(old[0]!==v.pos[0]||old[1]!==v.pos[1])){if(node)moved=true;e.animate([{transform:tr(old)},{transform:tr(v.pos)}],{duration:dur*1.2,easing:'ease-in-out'})}
+    }else{if(fresh)e=mk(v.tag,{});set(e,v.a,v.text)}
+    if(fresh||e._l!==v.layer){els.set(key,e);e._l=v.layer;layers[v.layer].append(e)}}
+  if(moved)for(const l of['lines','top'])layers[l].animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:dur*1.5});
+  // เลื่อนจอให้เห็นจุดที่กำลังทำงาน
+  if(!fit){const st=$('stage'),b={behavior:dir&&dur?'smooth':'auto'},f=s.up??s.good??(s.vars.x??s.vars.y)??(s.hot&&s.hot[0]==='L'?s[s.hot[1]]:null)??s.tail;
+    const p=f==null||s.done&&f==='nil'?null:at[f];
+    st.scrollTo({top:st.scrollHeight,left:p?Math.max(0,(p.x+BW/2)*Z-st.clientWidth/2):0,...b})}
+}
+function size(){
+  const st=$('stage'),w=st.clientWidth,zv=$('zoom').value,two=dbl(),dm=dum();fit=zv==='fit';const auto=zv==='auto'; // อัตโนมัติ = ใหญ่ที่สุดที่เห็นครบ แต่ไม่เล็กกว่า 68%
+  KW=two?60:66;BW=KW+PW*(two?2:1);PITCH=BW+(two?56:52);
+  UY=dm?58:56;MY=UY+CH+78;LANE=dm?18:MY+CH+66;H=MY+CH+(dm?76:circ()?84:62);LH=70;
+  const cols=Math.max(1,T.steps[0].order.length+(dm?1:0)+(['search','delkey'].includes(T.q.op)&&!dm?1:0)),need=Math.max(cols*PITCH+30,560);
+  const all=Math.min(1.3,w/need,st.clientHeight/(H+LH+4));Z=fit?all:auto?Math.max(.68,all):+zv;W=Math.max(need,w/Z-2);AX=Math.max(20,(W-cols*PITCH+PITCH-BW)/2);
+  // แผนผังเตี้ย จึงวางไว้กลางพื้นที่ที่เหลือ
+  const h=Math.max(H,st.clientHeight/Z-LH-3),dy=(h-H)/2;UY+=dy;MY+=dy;LANE+=dy;H=h;
+  for(const[e,h]of [[svg,H],[live,LH]]){e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.setAttribute('width',W*Z);e.setAttribute('height',h*Z)}
+  st.classList.toggle('fit',fit);draw(0,0)}
+
+/* ---------- เดินขั้นตอน ---------- */
+const list=()=>$('fine').checked?T.steps.map((_,i)=>i):T.keyAt;
+const waiting=()=>$('quizon').checked&&T.steps[cur].ask&&!(cur in answers);
+const step=()=>1800/ +$('speed').value;
+let aim=null;$('code').addEventListener('scrollend',()=>aim=null); // aim = ตำแหน่งที่โค้ดกำลังเลื่อนไป ใช้เมื่อกด Next เร็ว
+function show(dir=0){
+  const s=T.steps[cur],l=list(),at=l.indexOf(cur),wait=waiting();
+  draw(dir,calm.matches?0:Math.min(480,step()*.6));
+  $('text').innerHTML=wait?s.ask.q:s.text;
+  const go=s.done&&T.changed&&T.keys.length<=MAX?'<button type="button" class="plain" data-go="1">ใช้ลิสต์นี้ต่อ</button>':'',cmp=s.done&&dbl()?`<button type="button" class="plain" data-cmp="1">เทียบกับ${dum()?'แบบธรรมดา':'แบบมีดัมมีโหนด'}</button>`:'';
+  $('quiz').innerHTML=wait?s.ask.o.map((o,i)=>`<button type="button" data-a="${i}" style="background:var(--${['L','R','navy'][i]})">${o}</button>`).join('')
+    :go||cmp?go+cmp:s.done&&T.q.op==='swap'?'<button type="button" class="plain" data-fix="1">ดูโค้ดที่ถูกต้อง</button>':'';
+  const an=Object.values(answers);
+  $('fb').textContent=$('quizon').checked&&an.length?(cur in answers?(answers[cur]?'ถูกต้อง ':'ยังไม่ถูก '):'')+`ตอบถูก ${an.filter(Boolean).length} จาก ${an.length} ข้อ`:'';
+  [...$('code').children].forEach((d,i)=>{const on=i+1===s.line;d.classList.toggle('on',on);on?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current');
+    if(on){const c=$('code'),t=aim??c.scrollTop;if(d.offsetTop<t+40||d.offsetTop>t+c.clientHeight-70)c.scrollTo({top:aim=Math.max(0,Math.min(d.offsetTop-c.clientHeight/2,c.scrollHeight-c.clientHeight)),behavior:calm.matches?'auto':'smooth'})}});
+  $('seek').max=l.length-1;$('seek').value=at;$('seek').setAttribute('aria-valuetext',`ขั้นที่ ${at} จาก ${l.length-1}`);
+  $('count').textContent=`ขั้นที่ ${at} / ${l.length-1}`;
+  $('prev').disabled=$('first').disabled=at===0;$('last').disabled=at===l.length-1;$('next').disabled=at===l.length-1||wait;
+  info();
+}
+function info(){
+  const s=T.steps[cur],w=T.q.way,two=dbl(),dm=dum();document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const p=$('pane'),ref=i=>i==null?'NIL':i==='nil'?'L.nil':`โหนด ${s.nd[i].k}`;
+  if(tab==='vars'){const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+    p.innerHTML='<dl>'+Object.entries(s.vars).map(([k,v])=>row(k,k==='k'?v:ref(v))).join('')+(w==='single'||w==='basic'?row('L.head',ref(s.head)):'')+(dm?row('L.nil.next',ref(s.nd.nil.n))+row('L.nil.prev',ref(s.nd.nil.p)):row('L.tail',ref(s.tail)))
+      +row('เปรียบเทียบคีย์',s.cmps+' ครั้ง')+row('เปลี่ยนตัวชี้',s.ptrs+' ตัว')+'</dl>'}
+  else if(tab==='ptrs'){const h=(i,d)=>s.hot&&String(s.hot[0])===String(i)&&s.hot[1]===d?' class="ch"':'',ids=[...(dm?['nil']:[]),...s.order.filter(i=>i!==s.up),...(s.up!=null?[s.up]:[])];
+    const top=(w==='single'||w==='basic'?[['head',s.head]]:[]).concat(dm?[]:[['tail',s.tail]]);
+    p.innerHTML=`<table class="ptrs"><thead><tr><th>โหนด</th>${two?'<th>prev</th>':''}<th>next</th></tr></thead><tbody>`+ids.map(i=>`<tr><th>${i==='nil'?'L.nil (ดัมมีโหนด)':s.nd[i].k}${i===s.up?(i===s.gone?' <small>ลบแล้ว</small>':' <small>โหนดใหม่</small>'):''}</th>${two?`<td${h(i,'p')}>${ref(s.nd[i].p)}</td>`:''}<td${h(i,'n')}>${ref(s.nd[i].n)}</td></tr>`).join('')
+      +top.map(([t,v])=>`<tr><th>L.${t}</th><td${two?' colspan="2"':''}${h('L',t)}>${ref(v)}</td></tr>`).join('')+'</tbody></table>'}
+  else{const R=[['ค้นหา','Θ(n)','Θ(n)','Θ(n)','Θ(n)'],['แทรกที่ต้น','Θ(1)','Θ(1)','Θ(1)','Θ(1)'],['แทรกที่ท้าย','Θ(1)','Θ(1)','Θ(1)','Θ(1)'],['ลบโหนดหัว','Θ(1)','Θ(1)','Θ(1)','Θ(1)'],['ลบโหนดท้าย','Θ(n)','Θ(1)','Θ(1)','Θ(n)'],['ลบโหนดที่มีตัวชี้','Θ(n)','Θ(1)','Θ(1)','Θ(n)'],['ตรวจกรณีหัว ท้าย','ใช่','ใช่','ไม่ต้อง','-'],['โหนดท้าย.next','NIL','NIL','L.nil','โหนดหัว'],['ตัวชี้ต่อโหนด','1','2','2','1']],me=['single','basic','double','circ'].indexOf(w)+1;
+    p.innerHTML='<table class="cmp4"><thead><tr><th>กรณีแย่ที่สุด</th><th>ทางเดียว</th><th>สองทาง ธรรมดา</th><th>สองทาง มีดัมมี</th><th>วงกลม</th></tr></thead><tbody>'+R.map(r=>'<tr>'+r.map((c,i)=>i?`<td${i===me?' class="me"':''}>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')
+      +'</tbody></table><p>วงกลมเป็นแบบทางเดียวที่เก็บเพียง L.tail แบบมีดัมมีโหนดเร็วเท่าแบบธรรมดา แต่โค้ดสั้นกว่า โดยใช้หน่วยความจำเพิ่มหนึ่งโหนดต่อลิสต์</p>'}
+  p.scrollTop=0}
+function go(d){
+  if(d>0&&waiting())return;
+  const l=list(),at=l.indexOf(cur)+d;if(at<0||at>=l.length)return stop();
+  cur=l[at];show(d);if(at===l.length-1)stop()}
+function jump(i){stop();cur=i;show(0)}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='เล่น'}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{go(1);loop()},step())}
+function toggle(){if(playing)return stop();const l=list();if(cur===l[l.length-1]){cur=0;show(0)}playing=true;$('play').textContent='หยุด';loop()}
+
+/* ---------- ข้อมูล ---------- */
+function load(){stop();answers={};
+  T=build(query());T.keyAt=T.steps.map((s,i)=>s.key?i:-1).filter(i=>i>=0);const a=lists[way],m=meta();
+  document.querySelectorAll('[data-way]').forEach(b=>{const on=b.dataset.way===way;b.setAttribute('aria-pressed',on);if(on)$('opt').scrollLeft=b.offsetLeft-$('opt').offsetLeft-20});
+  $('opbtns').innerHTML=OPS[way].map(o=>`<button class="plain" type="button" data-op="${o[0]}" aria-pressed="${o[0]===op()}">${o[1]}</button>`).join('');
+  $('kbox').hidden=!m[2];if(m[2]){$('k').value=ks[way][op()];$('kl').textContent=m[0]==='search'?'ค้นหาคีย์ k =':m[0]==='delkey'?'ลบคีย์ k =':'โหนดใหม่ x ='}
+  $('ybox').hidden=!m[3];if(m[3]){$('yl').textContent=m[0]!=='delete'?'แทรกหลังโหนด y =':m[3]==='x'?'ลบโหนด x =':'ลบโหนดที่อยู่หลัง y =';const z=way==='double'?'L.nil':'NIL';
+    $('y').innerHTML=(way==='basic'&&m[0]==='delete'&&a.length?'':`<option value="-1">${z}${m[0]==='delete'?way==='double'?' (ดัมมีโหนด)':' (ลบโหนดหัว)':' (แทรกที่ต้น)'}</option>`)+a.map((v,i)=>`<option value="${i}">${v}${i===a.length-1?' (โหนดท้าย)':i?'':' (โหนดหัว)'}</option>`).join('');$('y').value=yAt()}
+  showCode();cur=0;for(const e of els.values())e.remove();els.clear();
+  $('nums').innerHTML=a.map((v,i)=>`<span class="num"><input id="n${i}" inputmode="numeric" maxlength="3" value="${v}" aria-label="คีย์ของโหนดที่ ${i+1}" autocomplete="off"><button type="button" data-x="${i}" aria-label="นำ ${v} ออก">×</button></span>`).join('');
+  keep();size();show(0)}
+const err=t=>$('err').textContent=t,RULE='กรอกได้เฉพาะจำนวนเต็ม 0 ถึง 999 (1 ถึง 3 หลัก)';
+$('opt').onclick=e=>{const b=e.target.closest('[data-way]');if(b){err('');way=b.dataset.way;load()}};
+$('acts').onclick=e=>{const b=e.target.closest('[data-op]');if(b){err('');ops[way]=b.dataset.op;load();document.querySelector(`[data-op="${op()}"]`).focus()}};
+$('k').onchange=()=>{const v=$('k').value.trim();if(!/^\d{1,3}$/.test(v)){$('k').value=ks[way][op()];return err(RULE)}err('');ks[way][op()]=+v;load()};
+$('y').onchange=()=>{err('');ys[way][op()]=+$('y').value;load()};
+svg.onclick=e=>{const g=e.target.closest('.pick');if(g){err('');ys[way][op()]=+g.dataset.y;load()}}; // กดโหนดเพื่อเลือก y หรือ x
+$('nums').onchange=e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();
+  if(!/^\d{1,3}$/.test(v)){e.target.value=lists[way][i];return err(RULE)}
+  err('');lists[way][i]=+v;load()};
+$('nums').onclick=e=>{const b=e.target.closest('[data-x]');if(b){err('');lists[way].splice(+b.dataset.x,1);load()}};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('newnum').value.split(/[\s,]+/).filter(Boolean),a=lists[way];
+  if(!t.length)return err('พิมพ์คีย์ที่ต้องการเพิ่มก่อน');
+  const bad=t.find(x=>!/^\d{1,3}$/.test(x));
+  if(bad)return err(`เพิ่ม "${bad}" ไม่ได้ ${RULE}`);
+  if(a.length+t.length>MAX)return err(`ใส่ได้ไม่เกิน ${MAX} โหนด ตอนนี้มี ${a.length} โหนด`);
+  err('');a.push(...t.map(Number));$('newnum').value='';load()};
+$('rand').onclick=()=>{err('');const n=lists[way].length||3,s=new Set();while(s.size<n)s.add(Math.floor(Math.random()*999)+1);lists[way]=[...s];
+  for(const o of['search','delkey'])ks[way][o]=lists[way][n-1];load()};
+$('reset').onclick=()=>{err('');lists[way]=DEF[way].slice();ks[way]=KS()[way];if(ys[way])ys[way]=YS()[way];load()};
+
+/* ---------- ปุ่ม ---------- */
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};$('play').onclick=toggle;
+$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(T.steps.length-1);
+$('seek').oninput=e=>jump(list()[+e.target.value]);
+$('speed').onchange=()=>{keep();loop()};
+$('fine').onchange=()=>{if(!$('fine').checked)cur=T.keyAt.filter(i=>i<=cur).pop();keep();show(0)};
+$('quizon').onchange=()=>{keep();show(0)};
+$('quiz').onclick=e=>{const d=e.target.dataset;
+  if(d.go){lists[way]=T.keys.slice();if(/^ins/.test(op())){ks[way].search=ks[way][op()];ops[way]='search'}load();return $('next').focus()} // เก็บผลไว้ใช้ต่อ ถ้าแทรกแล้วให้ลองค้นหาคีย์นั้น
+  if(d.cmp){const to=dum()?'basic':'double',o=op();lists[to]=lists[way].slice();ops[to]=o;if(o in ks[way])ks[to][o]=ks[way][o];if(o in ys[way])ys[to][o]=to==='basic'&&o==='delete'?Math.max(0,yAt()):yAt();way=to;load();return $('next').focus()} // ข้อมูลชุดเดียวกัน อีกแบบหนึ่ง
+  if(d.fix){ks.single.insert=ks.single.swap;ys.single.insert=ys.single.swap;ops.single='insert';load();return $('next').focus()}
+  if(!d.a)return;answers[cur]=+d.a===T.steps[cur].pick;show(0);$('next').focus();loop()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;info()}};
+$('zoom').onchange=()=>{keep();size()};
+function mode(m){root.dataset.mode=m;$('mode').textContent=m==='dark'?'โหมดสว่าง':'โหมดมืด'}
+$('mode').onclick=()=>{mode(root.dataset.mode==='dark'?'light':'dark');keep()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const f={ArrowRight:()=>{stop();go(1)},ArrowLeft:()=>{stop();go(-1)},Home:()=>jump(0),End:()=>jump(T.steps.length-1),' ':()=>{if(/^(BUTTON|INPUT)$/.test(e.target.tagName))return 1;toggle()}}[e.key];
+  if(f&&!f())e.preventDefault()});
+
+mode(save.mode==='dark'?'dark':'light');$('fine').checked=!!save.fine;$('quizon').checked=!!save.quiz;
+if([...$('speed').options].some(o=>o.value===save.speed))$('speed').value=save.speed;
+if([...$('zoom').options].some(o=>o.value===save.zoom))$('zoom').value=save.zoom;
+load();
+if(hot&&list().includes(hot.cur)){cur=hot.cur;show(0)}
+let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const s=$('stage');if(s.clientWidth!==lastW||s.clientHeight!==lastH){lastW=s.clientWidth;lastH=s.clientHeight;size()}});ro.observe($('stage'));
+}
+</script>
+</body>
+</html>
